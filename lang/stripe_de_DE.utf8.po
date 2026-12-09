@@ -185,10 +185,8 @@ msgid ""
 msgstr ""
 
 #: ../templates/default/stripe_history.html.twig:212
-#, fuzzy
-#| msgid "Duplicate"
 msgid "Duplicate entry"
-msgstr "Duplizieren"
+msgstr ""
 
 #: ../templates/default/stripe_history.html.twig:222
 #, php-format
