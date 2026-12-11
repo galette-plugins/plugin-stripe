@@ -22,7 +22,7 @@ Najprije preuzmite dodatak:
 * [Preuzmite najnoviji dodatak
   Stripe!](https://github.com/galette-plugins/plugin-stripe/releases/latest)
 * [Preuzmite noćnu razvojnu verziju dodatka
-  Stripe!](https://github.com/galette-plugins/plugin-stripe/releases/tag/nightly)
+  Stripe!](https://galette.eu/download/plugins/galette-plugin-stripe-dev.tar.bz2)
 
 Raspakirajte preuzetu arhivu u Galetteovu mapu `plugins`. Primjerice, na Linuxu
 (zamijenite *{url}* i *{version}* odgovarajućim vrijednostima):

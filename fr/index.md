@@ -23,7 +23,7 @@ Tout d'abord, téléchargez le plugin :
 * [Obtenez le dernier plugin Stripe
   !](https://github.com/galette-plugins/plugin-stripe/releases/latest)
 * [Obtenez la nightly du plugin Stripe
-  !](https://github.com/galette-plugins/plugin-stripe/releases/tag/nightly)
+  !](https://galette.eu/download/plugins/galette-plugin-stripe-dev.tar.bz2)
 
 Décompressez l'archive téléchargée dans le répertoire `plugins` de Galette. Par
 exemple, sous Linux (en remplaçant *{url}* et *{version}* par les valeurs

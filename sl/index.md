@@ -22,7 +22,7 @@ Najprej prenesite vtičnik:
 * [Pridobite najnovejši vtičnik
   Stripe!](https://github.com/galette-plugins/plugin-stripe/releases/latest)
 * [Pridobite nočno gradnjo vtičnika
-  Stripe!](https://github.com/galette-plugins/plugin-stripe/releases/tag/nightly)
+  Stripe!](https://galette.eu/download/plugins/galette-plugin-stripe-dev.tar.bz2)
 
 Ekstrahirajte preneseni arhiv v imenik Galette `plugins`. Na primer v sistemu
 Linux (zamenjava *{url}* in *{version}* z ustreznima vrednostma):

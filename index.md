@@ -18,7 +18,7 @@ This plugin provides:
 First of all, download the plugin:
 
 * [Get latest Stripe plugin!](https://github.com/galette-plugins/plugin-stripe/releases/latest)
-* [Get Stripe plugin nightly build!](https://github.com/galette-plugins/plugin-stripe/releases/tag/nightly)
+* [Get Stripe plugin nightly build!](https://galette.eu/download/plugins/galette-plugin-stripe-dev.tar.bz2)
 
 Extract the downloaded archive into Galette `plugins` directory. For example, on Linux (replacing *{url}* and *{version}* with the corresponding values):
 
