@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-10-07 14:40+0200\n"
-"PO-Revision-Date: 2026-10-07 21:51+0000\n"
-"Last-Translator: Guillaume AGNIERAY <dev@agnieray.net>\n"
+"PO-Revision-Date: 2026-12-13 10:58+0000\n"
+"Last-Translator: bracodev <brayan262@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/plugins-"
 "stripe/es/>\n"
 "Language: es\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.10.1.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:62
 msgid "Online payment"
@@ -32,7 +32,7 @@ msgstr ""
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:71
 msgid "Our apologies for the annoyance."
-msgstr ""
+msgstr "Lamento las molestias."
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:78
 msgid ""
@@ -43,12 +43,12 @@ msgstr ""
 #: ../lib/GaletteStripe/Controllers/StripeController.php:109
 #: ../templates/default/stripe_form.html.twig:85
 msgid "You have to select an option."
-msgstr ""
+msgstr "Tienes que seleccionar una opción."
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:123
 #: ../templates/default/stripe_form.html.twig:91
 msgid "Please enter an amount."
-msgstr ""
+msgstr "Por favor, introduce una cantidad."
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:135
 #: ../templates/default/stripe_form.html.twig:94
@@ -56,6 +56,8 @@ msgid ""
 "The amount you've entered is lower than the minimum amount for the selected "
 "option. Please choose another option or change the amount."
 msgstr ""
+"La cantidad que has introducido es inferior al importe mínimo para la opción "
+"seleccionada. Por favor, elige otra opción o cambia la cantidad."
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:157
 msgid "An error occurred loading the checkout form."
@@ -110,19 +112,20 @@ msgstr ""
 
 #: ../templates/default/stripe_success.html.twig:19
 msgid "Your payment has succeeded"
-msgstr ""
+msgstr "Tu pago ha sido exitoso"
 
 #: ../templates/default/stripe_success.html.twig:22
 msgid "A receipt will be sent to you by email once it has been validated"
 msgstr ""
+"Se te enviará un recibo por correo electrónico una vez que se haya validado"
 
 #: ../templates/default/stripe_success.html.twig:28
 msgid "Amount paid"
-msgstr ""
+msgstr "Importe pagado"
 
 #: ../templates/default/stripe_success.html.twig:33
 msgid "Payment date"
-msgstr ""
+msgstr "Fecha de pago"
 
 #: ../templates/default/stripe_success.html.twig:37
 msgid "Payment method"
@@ -143,33 +146,33 @@ msgstr ""
 #: ../templates/default/stripe_history.html.twig:111
 #: ../templates/default/stripe_history.html.twig:168
 msgid "Payer name"
-msgstr ""
+msgstr "Nombre del pagador"
 
 #: ../templates/default/stripe_history.html.twig:29
 #: ../templates/default/stripe_history.html.twig:117
 #: ../templates/default/stripe_history.html.twig:184
 msgid "Reason"
-msgstr ""
+msgstr "Razón"
 
 #: ../templates/default/stripe_history.html.twig:29
 #: ../templates/default/stripe_history.html.twig:129
 #: ../templates/default/stripe_history.html.twig:190
 msgid "Method"
-msgstr ""
+msgstr "Método"
 
 #: ../templates/default/stripe_history.html.twig:29
 #: ../templates/default/stripe_history.html.twig:193
 msgid "State"
-msgstr ""
+msgstr "Estado"
 
 #: ../templates/default/stripe_history.html.twig:119
 #: ../templates/default/stripe_form.html.twig:17
 msgid "Select a payment reason"
-msgstr ""
+msgstr "Selecciona una razón de pago"
 
 #: ../templates/default/stripe_history.html.twig:131
 msgid "Select a payment method"
-msgstr ""
+msgstr "Selecciona un método de pago"
 
 #: ../templates/default/stripe_history.html.twig:172
 msgid "None given"
@@ -177,16 +180,16 @@ msgstr ""
 
 #: ../templates/default/stripe_history.html.twig:198
 msgid "Payment properly processed"
-msgstr ""
+msgstr "El pago se ha procesado correctamente"
 
 #: ../templates/default/stripe_history.html.twig:205
 msgid ""
 "An error occurred and the corresponding contribution has not been created"
-msgstr ""
+msgstr "Ha ocurrido un error y la correspondiente cotización no ha sido creada"
 
 #: ../templates/default/stripe_history.html.twig:212
 msgid "Duplicate entry"
-msgstr ""
+msgstr "Entrada duplicada"
 
 #: ../templates/default/stripe_history.html.twig:222
 #, php-format
@@ -196,16 +199,16 @@ msgstr ""
 #: ../templates/default/stripe_history.html.twig:229
 #, php-format
 msgid "View full request of payment nb. %1$s"
-msgstr ""
+msgstr "Ver solicitud completa de pago nb. %1$s"
 
 #: ../templates/default/stripe_history.html.twig:235
 msgid "No results"
-msgstr ""
+msgstr "Sin resultados"
 
 #: ../templates/default/stripe_history.html.twig:245
 #, php-format
 msgid "Full request of payment nb. %1$s"
-msgstr ""
+msgstr "Requisito completo de pago nº %1$s"
 
 #: ../templates/default/stripe_form.html.twig:55
 msgid "Proceed to payment"
@@ -213,15 +216,15 @@ msgstr ""
 
 #: ../templates/default/stripe_form.html.twig:62
 msgid "No payment reasons are available."
-msgstr ""
+msgstr "No se disponen razones de pago."
 
 #: ../templates/default/stripe_preferences.html.twig:16
 msgid "Cannot load the settings"
-msgstr ""
+msgstr "No se pueden cargar las preferencias"
 
 #: ../templates/default/stripe_preferences.html.twig:19
 msgid "An error occurred while loading the settings from the database."
-msgstr ""
+msgstr "Ocurrió un error al cargar las preferencias desde la base de datos."
 
 #: ../templates/default/stripe_preferences.html.twig:20
 msgid "Please, check if the plugin's database has been properly initialized."
@@ -272,8 +275,8 @@ msgstr ""
 #: ../templates/default/stripe_preferences.html.twig:92
 msgid "Amounts can be defined in the contributions types settings."
 msgstr ""
-"Las cantidades pueden ser definidas en los ajustes de tipos de "
-"contribuciones."
+"Las cantidades pueden definirse en la configuración de los tipos de "
+"cotización."
 
 #: ../templates/default/stripe_preferences.html.twig:108
 msgid ""
@@ -281,6 +284,9 @@ msgid ""
 "reason on the form. You can disable this reason, or set a positive value in "
 "the contributions types settings."
 msgstr ""
+"Las cantidades cero, incluso si no están deshabilitadas, no se proponen como "
+"motivo de pago en el formulario. Puede deshabilitar este motivo o establecer "
+"un valor positivo en la configuración de los tipos de cotización."
 
 #: ../templates/default/stripe_preferences.html.twig:150
 msgid "Select a currency"
