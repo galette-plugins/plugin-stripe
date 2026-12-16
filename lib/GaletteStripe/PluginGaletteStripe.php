@@ -13,6 +13,7 @@ namespace GaletteStripe;
 use DI\Attribute\Inject;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\Plugins\ContentSecurityPolicyProviderInterface;
 use Galette\Core\Plugins\DashboardProviderInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\PublicPagesProviderInterface;
@@ -28,7 +29,11 @@ use Galette\Core\GalettePlugin;
  * @author Guillaume AGNIERAY <dev@agnieray.net>
  */
 
-class PluginGaletteStripe extends GalettePlugin implements MenuProviderInterface, DashboardProviderInterface, PublicPagesProviderInterface
+class PluginGaletteStripe extends GalettePlugin implements
+    MenuProviderInterface,
+    DashboardProviderInterface,
+    PublicPagesProviderInterface,
+    ContentSecurityPolicyProviderInterface
 {
     #[Inject]
     private readonly Db $zdb; //@phpstan-ignore-line injected from DI
@@ -142,6 +147,21 @@ class PluginGaletteStripe extends GalettePlugin implements MenuProviderInterface
     public function getMyDashboards(): array
     {
         return [];
+    }
+
+    /**
+     * Get the external sources the plugin pages need
+     *
+     * The payment form posts to Galette, which redirects to Stripe Checkout:
+     * browsers apply form-action to that redirection.
+     *
+     * @return array<string, list<string>>
+     */
+    public function getCspSources(): array
+    {
+        return [
+            'form-action' => ['https://checkout.stripe.com'],
+        ];
     }
 
     /**
