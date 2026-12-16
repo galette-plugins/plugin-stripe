@@ -132,7 +132,7 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script type="text/javascript">
+    <script nonce="{{ csp_nonce() }}">
         //country is only proposed to administrators, once keys are set
         const stripeCountry = document.getElementById('stripe_country');
         stripeCountry?.addEventListener('change', function() {
