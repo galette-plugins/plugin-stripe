@@ -13,6 +13,7 @@ namespace GaletteStripe\Controllers;
 use Analog\Analog;
 use DI\Attribute\Inject;
 use Galette\Controllers\AbstractPluginController;
+use Galette\Controllers\Attributes\Route;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
@@ -50,6 +51,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'stripe_form', pattern: '/form', requiresAuth: false)]
     public function form(Request $request, Response $response): Response
     {
         $stripe = new Stripe($this->zdb, $this->preferences);
@@ -94,6 +96,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'stripe_formCheckout', pattern: '/form', methods: 'POST', requiresAuth: false)]
     public function formCheckout(Request $request, Response $response): Response
     {
         $stripe_request = $request->getParsedBody();
@@ -174,6 +177,7 @@ class StripeController extends AbstractPluginController
      * @param string|null     $option   Either order, reset or page
      * @param string|int|null $value    Option value
      */
+    #[Route(name: 'stripe_history', pattern: '/logs[/{option:order|reset|page}/{value}]')]
     public function history(
         Request $request,
         Response $response,
@@ -238,6 +242,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'filter_stripe_history', pattern: '/history/filter', methods: 'POST')]
     public function filter(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
@@ -290,6 +295,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'stripe_preferences', pattern: '/preferences')]
     public function preferences(Request $request, Response $response): Response
     {
         $stripe = new Stripe($this->zdb, $this->preferences);
@@ -328,6 +334,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'store_stripe_preferences', pattern: '/preferences', methods: 'POST')]
     public function storePreferences(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
@@ -398,6 +405,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'refresh_currencies', pattern: '/ajax/currencies', methods: 'POST')]
     public function refreshCurrencies(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
@@ -427,6 +435,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'stripe_webhook', pattern: '/webhook', methods: 'POST', requiresAuth: false)]
     public function webhook(Request $request, Response $response): Response
     {
         $body = $request->getBody();
@@ -576,6 +585,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'stripe_success', pattern: '/success', requiresAuth: false)]
     public function successUrl(Request $request, Response $response): Response
     {
         $query_params = $request->getQueryParams();
@@ -630,6 +640,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'stripe_cancel', pattern: '/cancel', requiresAuth: false)]
     public function cancelUrl(Request $request, Response $response): Response
     {
         $this->flash->addMessage(
