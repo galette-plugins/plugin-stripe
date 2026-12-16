@@ -14,7 +14,7 @@ $this->register(
     desc: 'Stripe integration',                                  //Short description
     author: 'Mathieu PELLEGRIN, Manuel HER, Guillaume AGNIERAY', //Author
     version: '1.0.0',                                            //Version
-    compver: '1.3.0',                                            //Galette compatible version
+    compver: '1.4.0',                                            //Galette compatible version
     route: 'stripe',                                             //Routing name and translation domain
     date: '2026-10-08',                                          //Release date
     acls: [                                                      //Permissions needed
