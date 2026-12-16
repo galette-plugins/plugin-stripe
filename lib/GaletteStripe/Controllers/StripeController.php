@@ -98,7 +98,6 @@ class StripeController extends AbstractPluginController
     {
         $stripe_request = $request->getParsedBody();
         $stripe = new Stripe($this->zdb, $this->preferences);
-        $adherent = new Adherent($this->zdb);
 
         // Only reasons proposed to the current user can be paid
         $item_id = (int)($stripe_request['item_id'] ?? 0);
@@ -142,7 +141,6 @@ class StripeController extends AbstractPluginController
             $metadata = [];
 
             if ($this->login->isLogged() && !$this->login->isSuperAdmin()) {
-                $adherent->load($this->login->id);
                 $metadata['member_id'] = $this->login->id;
             }
 
@@ -509,7 +507,7 @@ class StripeController extends AbstractPluginController
                 if ($this->preferences->pref_membership_ext != '') { //@phpstan-ignore-line
                     $contrib_args['ext'] = $this->preferences->pref_membership_ext;
                 }
-                $contrib = new Contribution($this->zdb, $this->login, $contrib_args);
+                $contrib = $this->factory->make(Contribution::class, ['args' => $contrib_args]);
 
                 // all goes well, we can proceed
                 if ($real_contrib) {
