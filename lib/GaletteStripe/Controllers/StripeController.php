@@ -376,20 +376,20 @@ class StripeController extends AbstractPluginController
      */
     private function setPreferences(Stripe $stripe, array $post): void
     {
-        if (isset($post['stripe_pubkey']) && $this->login->isAdmin()) {
+        if (isset($post['stripe_pubkey']) && $this->accessControl->can('stripe:keys')) {
             $stripe->setPubKey($post['stripe_pubkey']);
         }
         //secrets are never displayed, an empty value keeps the current one
-        if (isset($post['stripe_privkey']) && trim($post['stripe_privkey']) !== '' && $this->login->isAdmin()) {
+        if (isset($post['stripe_privkey']) && trim($post['stripe_privkey']) !== '' && $this->accessControl->can('stripe:keys')) {
             $stripe->setPrivKey(trim($post['stripe_privkey']));
         }
-        if (isset($post['stripe_webhook_secret']) && trim($post['stripe_webhook_secret']) !== '' && $this->login->isAdmin()) {
+        if (isset($post['stripe_webhook_secret']) && trim($post['stripe_webhook_secret']) !== '' && $this->accessControl->can('stripe:keys')) {
             $stripe->setWebhookSecret(trim($post['stripe_webhook_secret']));
         }
-        if (isset($post['stripe_country']) && $this->login->isAdmin()) {
+        if (isset($post['stripe_country']) && $this->accessControl->can('stripe:keys')) {
             $stripe->setCountry($post['stripe_country']);
         }
-        if (isset($post['stripe_currency']) && $this->login->isAdmin()) {
+        if (isset($post['stripe_currency']) && $this->accessControl->can('stripe:keys')) {
             $stripe->setCurrency($post['stripe_currency']);
         }
         if (isset($post['inactives'])) {

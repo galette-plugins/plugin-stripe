@@ -23,7 +23,7 @@
             </div>
         {% else %}
             <div class="ui segment">
-                {%if login.isAdmin() %}
+                {% if can('stripe:keys') %}
                     <div class="inline field">
                         <label>{{ _T("Stripe webhook endpoint URL", "stripe") }} :</label>
                         <code>{{ webhook_url }}</code>
