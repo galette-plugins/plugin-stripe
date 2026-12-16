@@ -59,7 +59,12 @@ class StripeHistory extends History
     public function __construct(Db $zdb, Login $login, Preferences $preferences, ?StripeHistoryList $filters = null)
     {
         $this->with_lists = false;
-        parent::__construct(zdb: $zdb, login: $login, preferences: $preferences, filters: $filters);
+        parent::__construct(
+            zdb: $zdb,
+            login: $login,
+            preferences: $preferences,
+            filters: $filters ?? new StripeHistoryList($preferences)
+        );
     }
 
     /**

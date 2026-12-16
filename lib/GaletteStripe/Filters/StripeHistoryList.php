@@ -55,14 +55,6 @@ class StripeHistoryList extends HistoryList
     ];
 
     /**
-     * Default constructor
-     */
-    public function __construct()
-    {
-        $this->reinit();
-    }
-
-    /**
      * Reinit default parameters
      */
     public function reinit(): void
