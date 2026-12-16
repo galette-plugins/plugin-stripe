@@ -292,11 +292,10 @@ class StripeController extends AbstractPluginController
      */
     public function preferences(Request $request, Response $response): Response
     {
-        if ($this->session->stripe !== null) {
-            $stripe = $this->session->stripe;
-            $this->session->stripe = null;
-        } else {
-            $stripe = new Stripe($this->zdb, $this->preferences);
+        $stripe = new Stripe($this->zdb, $this->preferences);
+        $kept = $this->pullFormValues('stripe_preferences');
+        if ($kept !== null) {
+            $this->setPreferences($stripe, $kept);
         }
 
         $current_country = $stripe->getCountry();
@@ -333,7 +332,43 @@ class StripeController extends AbstractPluginController
     {
         $post = $request->getParsedBody();
         $stripe = new Stripe($this->zdb, $this->preferences);
+        $this->setPreferences($stripe, $post);
 
+        if ($stripe->getCurrency() === '') {
+            $this->flash->addMessage(
+                'error_detected',
+                _T('You have to select a currency.', 'stripe')
+            );
+        } else {
+            if ($stripe->store()) {
+                $this->flash->addMessage(
+                    'success_detected',
+                    _T('Stripe settings have been saved.', 'stripe')
+                );
+            } else {
+                //secrets are never displayed again
+                unset($post['stripe_privkey'], $post['stripe_webhook_secret']);
+                $this->keepFormValues('stripe_preferences', $post);
+                $this->flash->addMessage(
+                    'error_detected',
+                    _T('An error occurred saving stripe settings.', 'stripe')
+                );
+            }
+        }
+
+        return $response
+            ->withStatus(301)
+            ->withHeader('Location', $this->routeparser->urlFor('stripe_preferences'));
+    }
+
+    /**
+     * Set settings from posted values
+     *
+     * @param Stripe               $stripe Stripe settings
+     * @param array<string, mixed> $post   Posted values
+     */
+    private function setPreferences(Stripe $stripe, array $post): void
+    {
         if (isset($post['stripe_pubkey']) && $this->login->isAdmin()) {
             $stripe->setPubKey($post['stripe_pubkey']);
         }
@@ -355,30 +390,6 @@ class StripeController extends AbstractPluginController
         } else {
             $stripe->unsetInactives();
         }
-
-        if ($stripe->getCurrency() === '') {
-            $this->flash->addMessage(
-                'error_detected',
-                _T('You have to select a currency.', 'stripe')
-            );
-        } else {
-            if ($stripe->store()) {
-                $this->flash->addMessage(
-                    'success_detected',
-                    _T('Stripe settings have been saved.', 'stripe')
-                );
-            } else {
-                $this->session->stripe = $stripe;
-                $this->flash->addMessage(
-                    'error_detected',
-                    _T('An error occurred saving stripe settings.', 'stripe')
-                );
-            }
-        }
-
-        return $response
-            ->withStatus(301)
-            ->withHeader('Location', $this->routeparser->urlFor('stripe_preferences'));
     }
 
     /**
