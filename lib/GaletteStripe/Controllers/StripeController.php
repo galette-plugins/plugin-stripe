@@ -188,7 +188,7 @@ class StripeController extends AbstractPluginController
         if (isset($this->session->filter_stripe_history)) {
             $filters = $this->session->filter_stripe_history;
         } else {
-            $filters = new StripeHistoryList();
+            $filters = new StripeHistoryList($this->preferences);
         }
 
         if (isset($request->getQueryParams()['nbshow'])) {
@@ -244,7 +244,7 @@ class StripeController extends AbstractPluginController
     {
         $post = $request->getParsedBody();
 
-        $filters = $this->session->filter_stripe_history ?? new StripeHistoryList();
+        $filters = $this->session->filter_stripe_history ?? new StripeHistoryList($this->preferences);
 
         if (isset($post['clear_filter'])) {
             $filters->reinit();
