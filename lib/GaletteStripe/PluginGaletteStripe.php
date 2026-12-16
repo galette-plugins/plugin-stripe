@@ -11,10 +11,15 @@ declare(strict_types=1);
 namespace GaletteStripe;
 
 use DI\Attribute\Inject;
+use Galette\Access\AccessControl;
+use Galette\Access\Permission;
+use Galette\Core\Authentication;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\Plugins\ContentSecurityPolicyProviderInterface;
 use Galette\Core\Plugins\DashboardProviderInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
+use Galette\Core\Plugins\PermissionsProviderInterface;
 use Galette\Core\Plugins\PublicPagesProviderInterface;
 use Galette\Core\Preferences;
 use Galette\Core\GalettePlugin;
@@ -28,10 +33,53 @@ use Galette\Core\GalettePlugin;
  * @author Guillaume AGNIERAY <dev@agnieray.net>
  */
 
-class PluginGaletteStripe extends GalettePlugin implements MenuProviderInterface, DashboardProviderInterface, PublicPagesProviderInterface
+class PluginGaletteStripe extends GalettePlugin implements
+    MenuProviderInterface,
+    DashboardProviderInterface,
+    PublicPagesProviderInterface,
+    ContentSecurityPolicyProviderInterface,
+    PermissionsProviderInterface
 {
     #[Inject]
     private readonly Db $zdb; //@phpstan-ignore-line injected from DI
+
+    #[Inject]
+    private readonly Login $login; //@phpstan-ignore-line injected from DI
+
+    #[Inject]
+    private readonly Preferences $preferences; //@phpstan-ignore-line injected from DI
+
+    #[Inject]
+    private readonly AccessControl $accessControl; //@phpstan-ignore-line injected from DI
+
+    /**
+     * Get the permissions the plugin declares
+     *
+     * @return array<Permission>
+     */
+    public function getPermissions(): array
+    {
+        return [
+            new Permission(
+                name: 'stripe:history',
+                label: _T('See Stripe payments history', 'stripe'),
+                level: Authentication::ACCESS_STAFF,
+                group: false
+            ),
+            new Permission(
+                name: 'stripe:configure',
+                label: _T('Choose Stripe payment reasons', 'stripe'),
+                level: Authentication::ACCESS_STAFF,
+                group: false
+            ),
+            new Permission(
+                name: 'stripe:keys',
+                label: _T('Change Stripe keys, country and currency', 'stripe'),
+                level: Authentication::ACCESS_ADMIN,
+                group: false
+            ),
+        ];
+    }
 
     /**
      * Get plugins menus
@@ -40,34 +88,39 @@ class PluginGaletteStripe extends GalettePlugin implements MenuProviderInterface
      */
     public function getMenus(): array
     {
-        /**
-         * @var Login $login
-         */
-        global $login;
-        $content = [
-            'title' => _T("Stripe", "stripe"),
-            'icon' => 'stripe'
-        ];
-        $content['items'] = [];
+        $menus = [];
 
-        if ($login->isAdmin() || $login->isStaff()) {
-            $content['items'] = [
-                [
-                    'label' => _T("Stripe History", "stripe"),
-                    'route' => [
-                        'name' => 'stripe_history'
-                    ]
-                ],
-                [
-                    'label' => _T("Settings"),
-                    'route' => [
-                        'name' => 'stripe_preferences'
+        if ($this->accessControl->can('stripe:history')) {
+            $menus['plugin_stripe'] = [
+                'title' => _T("Stripe", "stripe"),
+                'icon' => 'stripe',
+                'items' => [
+                    [
+                        'label' => _T("Stripe History", "stripe"),
+                        'route' => [
+                            'name' => 'stripe_history'
+                        ]
                     ]
                 ]
             ];
         }
 
-        $menus['plugin_stripe'] = $content;
+        //settings go to the configuration menu, among other plugins ones
+        if ($this->accessControl->can('stripe:configure')) {
+            $menus['configuration'] = [
+                'title' => _T("Stripe", "stripe"),
+                'items' => [
+                    [
+                        'label' => _T("Stripe", "stripe"),
+                        'title' => _T("Stripe Settings", "stripe"),
+                        'route' => [
+                            'name' => 'stripe_preferences'
+                        ]
+                    ]
+                ]
+            ];
+        }
+
         return $menus;
     }
 
@@ -118,13 +171,9 @@ class PluginGaletteStripe extends GalettePlugin implements MenuProviderInterface
      */
     public function getDashboards(): array
     {
-        /** @var Login $login */
-        global $login;
-        /** @var Preferences $preferences */
-        global $preferences;
         $contents = [];
 
-        if ($preferences->showPublicPage($login, 'pref_stripe_publicpages_visibility_form')) {
+        if ($this->preferences->showPublicPage($this->login, 'pref_stripe_publicpages_visibility_form')) {
             $contents[] = [
                 'label' => _T("Payment form", "stripe"),
                 'route' => [
@@ -144,6 +193,21 @@ class PluginGaletteStripe extends GalettePlugin implements MenuProviderInterface
     public function getMyDashboards(): array
     {
         return [];
+    }
+
+    /**
+     * Get the external sources the plugin pages need
+     *
+     * The payment form posts to Galette, which redirects to Stripe Checkout:
+     * browsers apply form-action to that redirection.
+     *
+     * @return array<string, list<string>>
+     */
+    public function getCspSources(): array
+    {
+        return [
+            'form-action' => ['https://checkout.stripe.com'],
+        ];
     }
 
     /**

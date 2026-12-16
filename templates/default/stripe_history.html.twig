@@ -258,7 +258,7 @@
 {% endblock %}
 
 {% block javascripts %}
-        <script type="text/javascript">
+        <script nonce="{{ csp_nonce() }}">
             $('#nbshow').change(function() {
                 this.form.submit();
             });

@@ -437,6 +437,70 @@ class StripeController extends GaletteRoutingTestCase
     }
 
     /**
+     * Staff members choose payment reasons, but keys stay for administrators
+     */
+    public function testPreferencesKeysPermission(): void
+    {
+        $this->setStripePref('stripe_pubkey', 'pk_test_public');
+        $this->setStripePref('stripe_privkey', 'sk_test_secret');
+
+        $member_one = $this->getMemberOne();
+        $staff_member = $this->getStaffMember($member_one);
+        try {
+            $this->logMember($this->dataAdherentOne());
+            $this->assertTrue($this->login->isStaff());
+            $this->assertFalse($this->login->isAdmin());
+
+            $test_response = $this->app->handle($this->createRequest('stripe_preferences'));
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->assertStringNotContainsString('pk_test_public', (string)$test_response->getBody());
+
+            $this->postPreferences([
+                'stripe_pubkey' => 'pk_test_staff',
+                'stripe_privkey' => 'sk_test_staff'
+            ]);
+            $this->assertSame('pk_test_public', $this->getStripePref('stripe_pubkey'));
+            $this->assertSame('sk_test_secret', $this->getStripePref('stripe_privkey'));
+
+            //currencies are refreshed for administrators only
+            $test_response = $this->app->handle(
+                $this->createRequest('refresh_currencies', [], 'POST')->withParsedBody(['country' => 'FR'])
+            );
+            $this->expectAuthMiddlewareRefused($test_response);
+        } finally {
+            $this->login->logout();
+            $this->resetStaffStatus($staff_member, $member_one);
+        }
+    }
+
+    /**
+     * Routes are read from the controller attributes
+     */
+    public function testRoutes(): void
+    {
+        foreach (
+            [
+                'stripe_form' => '/plugins/stripe/form',
+                'stripe_formCheckout' => '/plugins/stripe/form',
+                'stripe_history' => '/plugins/stripe/logs',
+                'filter_stripe_history' => '/plugins/stripe/history/filter',
+                'stripe_preferences' => '/plugins/stripe/preferences',
+                'store_stripe_preferences' => '/plugins/stripe/preferences',
+                'refresh_currencies' => '/plugins/stripe/ajax/currencies',
+                'stripe_webhook' => '/plugins/stripe/webhook',
+                'stripe_success' => '/plugins/stripe/success',
+                'stripe_cancel' => '/plugins/stripe/cancel',
+            ] as $name => $path
+        ) {
+            $this->assertStringEndsWith($path, $this->routeparser->urlFor($name), $name);
+        }
+        $this->assertStringEndsWith(
+            '/plugins/stripe/logs/page/2',
+            $this->routeparser->urlFor('stripe_history', ['option' => 'page', 'value' => '2'])
+        );
+    }
+
+    /**
      * Payment is stored even without its details
      */
     public function testWebhookWithoutPaymentDetails(): void
