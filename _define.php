@@ -19,11 +19,12 @@ return new PluginDefinition(
     route: 'stripe',                                             //Routing name and translation domain
     date: '2026-10-08',                                          //Release date
     acls: [                                                      //Permissions needed
-        'stripe_preferences'        => 'staff',
-        'store_stripe_preferences'  => 'staff',
-        'stripe_history'            => 'staff',
-        'filter_stripe_history'     => 'staff',
-        'refresh_currencies'        => 'admin'
+        //exact names: Galette catches every route containing "preferences" or "history" in a regular expression
+        'stripe_preferences'        => 'stripe:configure',
+        'store_stripe_preferences'  => 'stripe:configure',
+        'stripe_history'            => 'stripe:history',
+        'filter_stripe_history'     => 'stripe:history',
+        'refresh_currencies'        => 'stripe:keys'
     ],
     dbver: 1.00                                                  //DB version
 );
