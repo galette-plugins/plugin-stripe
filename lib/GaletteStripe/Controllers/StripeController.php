@@ -524,7 +524,7 @@ class StripeController extends AbstractPluginController
                     'type_paiement_cotis'   => PaymentType::STRIPE,
                     'montant_cotis'         => $stripe->isZeroDecimal($stripe->getCurrency()) ? $amount : $amount / 100,
                 ];
-                if ($this->preferences->pref_membership_ext != '') { //@phpstan-ignore-line
+                if ($this->preferences->pref_membership_ext != '') {
                     $contrib_args['ext'] = $this->preferences->pref_membership_ext;
                 }
                 $contrib = $this->factory->make(Contribution::class, ['args' => $contrib_args]);
