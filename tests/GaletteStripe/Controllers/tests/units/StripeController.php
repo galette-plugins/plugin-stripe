@@ -140,6 +140,17 @@ class StripeController extends GaletteRoutingTestCase
     }
 
     /**
+     * Set a secret, stored in core preferences
+     *
+     * @param string $name  Preference name
+     * @param string $value Secret
+     */
+    private function setSecret(string $name, string $value): void
+    {
+        $this->assertTrue($this->preferences->setValue($name, $value, $this->login));
+    }
+
+    /**
      * Set a plugin preference
      *
      * @param string $name  Preference name
@@ -294,7 +305,7 @@ class StripeController extends GaletteRoutingTestCase
      */
     public function testCheckoutRefusesUnproposedReason(): void
     {
-        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setSecret(Stripe::PREF_PRIVKEY, 'sk_test_fake');
         //type 1 (annual fee) is proposed, type 7 is inactive by default
         $this->setTypeAmount(1, 20);
         $this->setTypeAmount(7, 20);
@@ -328,7 +339,7 @@ class StripeController extends GaletteRoutingTestCase
      */
     public function testCheckoutChecksAmount(): void
     {
-        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setSecret(Stripe::PREF_PRIVKEY, 'sk_test_fake');
         $this->setTypeAmount(5, 10);
         $member = $this->getMemberOne();
         $this->logMember($this->dataAdherentOne());
@@ -403,8 +414,8 @@ class StripeController extends GaletteRoutingTestCase
     public function testPreferencesSecrets(): void
     {
         $this->setStripePref('stripe_pubkey', 'pk_test_public');
-        $this->setStripePref('stripe_privkey', 'sk_test_secret');
-        $this->setStripePref('stripe_webhook_secret', 'whsec_secret');
+        $this->setSecret(Stripe::PREF_PRIVKEY, 'sk_test_secret');
+        $this->setSecret(Stripe::PREF_WEBHOOK_SECRET, 'whsec_secret');
         $this->logSuperAdmin();
 
         $test_response = $this->app->handle($this->createRequest('stripe_preferences'));
@@ -423,16 +434,16 @@ class StripeController extends GaletteRoutingTestCase
             'stripe_privkey' => '',
             'stripe_webhook_secret' => ' '
         ]);
-        $this->assertSame('sk_test_secret', $this->getStripePref('stripe_privkey'));
-        $this->assertSame('whsec_secret', $this->getStripePref('stripe_webhook_secret'));
+        $this->assertSame('sk_test_secret', $this->preferences->getPluginValue(Stripe::PREF_PRIVKEY));
+        $this->assertSame('whsec_secret', $this->preferences->getPluginValue(Stripe::PREF_WEBHOOK_SECRET));
 
         $this->postPreferences([
             'stripe_pubkey' => 'pk_test_public',
             'stripe_privkey' => 'sk_test_new',
             'stripe_webhook_secret' => 'whsec_new'
         ]);
-        $this->assertSame('sk_test_new', $this->getStripePref('stripe_privkey'));
-        $this->assertSame('whsec_new', $this->getStripePref('stripe_webhook_secret'));
+        $this->assertSame('sk_test_new', $this->preferences->getPluginValue(Stripe::PREF_PRIVKEY));
+        $this->assertSame('whsec_new', $this->preferences->getPluginValue(Stripe::PREF_WEBHOOK_SECRET));
         $this->expectNoLogEntry();
     }
 
@@ -442,7 +453,7 @@ class StripeController extends GaletteRoutingTestCase
     public function testPreferencesKeysPermission(): void
     {
         $this->setStripePref('stripe_pubkey', 'pk_test_public');
-        $this->setStripePref('stripe_privkey', 'sk_test_secret');
+        $this->setSecret(Stripe::PREF_PRIVKEY, 'sk_test_secret');
 
         $member_one = $this->getMemberOne();
         $staff_member = $this->getStaffMember($member_one);
@@ -460,7 +471,7 @@ class StripeController extends GaletteRoutingTestCase
                 'stripe_privkey' => 'sk_test_staff'
             ]);
             $this->assertSame('pk_test_public', $this->getStripePref('stripe_pubkey'));
-            $this->assertSame('sk_test_secret', $this->getStripePref('stripe_privkey'));
+            $this->assertSame('sk_test_secret', $this->preferences->getPluginValue(Stripe::PREF_PRIVKEY));
 
             //currencies are refreshed for administrators only
             $test_response = $this->app->handle(
@@ -506,8 +517,8 @@ class StripeController extends GaletteRoutingTestCase
     public function testWebhookWithoutPaymentDetails(): void
     {
         $member = $this->getMemberOne();
-        $this->setStripePref('stripe_webhook_secret', 'whsec_test');
-        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setSecret(Stripe::PREF_WEBHOOK_SECRET, 'whsec_test');
+        $this->setSecret(Stripe::PREF_PRIVKEY, 'sk_test_fake');
 
         $event = $this->getSucceededEvent($member->id, 5, 1250);
         $event['data']['object']['payment_method'] = null;
@@ -542,8 +553,8 @@ class StripeController extends GaletteRoutingTestCase
     public function testWebhookHistoryFailure(): void
     {
         $member = $this->getMemberOne();
-        $this->setStripePref('stripe_webhook_secret', 'whsec_test');
-        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setSecret(Stripe::PREF_WEBHOOK_SECRET, 'whsec_test');
+        $this->setSecret(Stripe::PREF_PRIVKEY, 'sk_test_fake');
 
         //too long for its column
         $event = $this->getSucceededEvent($member->id, 5, 1250);
@@ -573,7 +584,7 @@ class StripeController extends GaletteRoutingTestCase
     {
         $this->setTypeAmount(5, 10);
         $this->setStripePref('stripe_pubkey', 'pk_test_public');
-        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setSecret(Stripe::PREF_PRIVKEY, 'sk_test_fake');
         $delete = $this->zdb->delete(STRIPE_PREFIX . Stripe::TABLE);
         $delete->where(['nom_pref' => 'stripe_currency']);
         $this->zdb->execute($delete);
@@ -592,8 +603,8 @@ class StripeController extends GaletteRoutingTestCase
     public function testHistory(): void
     {
         $member = $this->getMemberOne();
-        $this->setStripePref('stripe_webhook_secret', 'whsec_test');
-        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setSecret(Stripe::PREF_WEBHOOK_SECRET, 'whsec_test');
+        $this->setSecret(Stripe::PREF_PRIVKEY, 'sk_test_fake');
         $this->assertSame(
             200,
             $this->postWebhook($this->getSucceededEvent($member->id, 5, 1250), 'whsec_test')->getStatusCode()
@@ -615,8 +626,8 @@ class StripeController extends GaletteRoutingTestCase
     public function testWebhookRefusedWithoutSecret(): void
     {
         $member = $this->getMemberOne();
-        $this->setStripePref('stripe_webhook_secret', '');
-        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setSecret(Stripe::PREF_WEBHOOK_SECRET, '');
+        $this->setSecret(Stripe::PREF_PRIVKEY, 'sk_test_fake');
 
         $test_response = $this->postWebhook(
             $this->getSucceededEvent($member->id, 5, 1000),
@@ -637,8 +648,8 @@ class StripeController extends GaletteRoutingTestCase
     public function testWebhookSignedWithSecret(): void
     {
         $member = $this->getMemberOne();
-        $this->setStripePref('stripe_webhook_secret', 'whsec_test');
-        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setSecret(Stripe::PREF_WEBHOOK_SECRET, 'whsec_test');
+        $this->setSecret(Stripe::PREF_PRIVKEY, 'sk_test_fake');
 
         //type 5 is the default "donation in money"
         $test_response = $this->postWebhook($this->getSucceededEvent($member->id, 5, 1250), 'whsec_test');
@@ -683,8 +694,8 @@ class StripeController extends GaletteRoutingTestCase
     public function testWebhookRefusesInvalidRequests(): void
     {
         $member = $this->getMemberOne();
-        $this->setStripePref('stripe_webhook_secret', 'whsec_test');
-        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setSecret(Stripe::PREF_WEBHOOK_SECRET, 'whsec_test');
+        $this->setSecret(Stripe::PREF_PRIVKEY, 'sk_test_fake');
 
         $sfactory = new \Slim\Psr7\Factory\StreamFactory();
         $request = $this->createRequest(

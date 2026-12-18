@@ -347,7 +347,7 @@ class StripeController extends AbstractPluginController
                 _T('You have to select a currency.', 'stripe')
             );
         } else {
-            if ($stripe->store()) {
+            if ($stripe->store($this->login)) {
                 $this->flash->addMessage(
                     'success_detected',
                     _T('Stripe settings have been saved.', 'stripe')
@@ -360,6 +360,10 @@ class StripeController extends AbstractPluginController
                     'error_detected',
                     _T('An error occurred saving stripe settings.', 'stripe')
                 );
+                //tells why secrets were refused, a missing encryption key for instance
+                foreach ($this->preferences->getErrors() as $error) {
+                    $this->flash->addMessage('error_detected', $error);
+                }
             }
         }
 

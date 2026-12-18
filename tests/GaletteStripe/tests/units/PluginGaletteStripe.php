@@ -159,4 +159,21 @@ class PluginGaletteStripe extends GaletteTestCase
             $this->zdb->db->query('DROP TABLE ' . $table, \Laminas\Db\Adapter\Adapter::QUERY_MODE_EXECUTE);
         }
     }
+
+    /**
+     * Secrets kept by 1.0.0 among the settings are detected, so that they are encrypted
+     */
+    public function testLegacyDbVersionWithSecrets(): void
+    {
+        $insert = $this->zdb->insert(STRIPE_PREFIX . \GaletteStripe\Stripe::TABLE);
+        $insert->values(['nom_pref' => 'stripe_privkey', 'val_pref' => '']);
+        $this->zdb->execute($insert);
+        try {
+            $this->assertSame(1.0, $this->getPlugin()->getLegacyDbVersion());
+        } finally {
+            $delete = $this->zdb->delete(STRIPE_PREFIX . \GaletteStripe\Stripe::TABLE);
+            $delete->where(['nom_pref' => 'stripe_privkey']);
+            $this->zdb->execute($delete);
+        }
+    }
 }
