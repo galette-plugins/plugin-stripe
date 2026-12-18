@@ -29,6 +29,9 @@ use Stripe\StripeClient;
 class Stripe
 {
     public const string TABLE = 'preferences';
+    /** Core preferences holding secrets: Galette stores them encrypted */
+    public const string PREF_PRIVKEY = 'pref_stripe_privkey';
+    public const string PREF_WEBHOOK_SECRET = 'pref_stripe_webhook_secret';
 
     /** @var array<int, array<string,mixed>> */
     private array $prices;
@@ -77,12 +80,6 @@ class Stripe
                     case 'stripe_pubkey':
                         $this->pubkey = $row->val_pref;
                         break;
-                    case 'stripe_privkey':
-                        $this->privkey = $row->val_pref;
-                        break;
-                    case 'stripe_webhook_secret':
-                        $this->webhook_secret = $row->val_pref;
-                        break;
                     case 'stripe_country':
                         $this->country = $row->val_pref;
                         break;
@@ -101,6 +98,8 @@ class Stripe
                         );
                 }
             }
+            $this->privkey = (string)$this->preferences->getPluginValue(self::PREF_PRIVKEY);
+            $this->webhook_secret = (string)$this->preferences->getPluginValue(self::PREF_WEBHOOK_SECRET);
             $this->loaded = true;
             $this->loadContributionsTypes();
         } catch (\Exception $e) {
@@ -137,9 +136,15 @@ class Stripe
 
     /**
      * Store values in the database
+     *
+     * @param Login $login Logged in user
      */
-    public function store(): bool
+    public function store(Login $login): bool
     {
+        if (!$this->storeSecrets($login)) {
+            return false;
+        }
+
         try {
             //store stripe pubkey
             $values = [
@@ -151,36 +156,6 @@ class Stripe
                 ->where(
                     [
                         'nom_pref' => 'stripe_pubkey'
-                    ]
-                );
-
-            $this->zdb->execute($update);
-
-            //store stripe privkey
-            $values = [
-                'nom_pref' => 'stripe_privkey',
-                'val_pref' => $this->privkey
-            ];
-            $update = $this->zdb->update(STRIPE_PREFIX . self::TABLE);
-            $update->set($values)
-                ->where(
-                    [
-                        'nom_pref' => 'stripe_privkey'
-                    ]
-                );
-
-            $this->zdb->execute($update);
-
-            //store stripe webhook secret
-            $values = [
-                'nom_pref' => 'stripe_webhook_secret',
-                'val_pref' => $this->webhook_secret
-            ];
-            $update = $this->zdb->update(STRIPE_PREFIX . self::TABLE);
-            $update->set($values)
-                ->where(
-                    [
-                        'nom_pref' => 'stripe_webhook_secret'
                     ]
                 );
 
@@ -246,6 +221,28 @@ class Stripe
             );
             return false;
         }
+    }
+
+    /**
+     * Store secrets that changed in core preferences, that encrypt them
+     *
+     * One that cannot be decrypted is loaded as empty: it is left as it is
+     * stored, unless a new one has been set.
+     *
+     * @param Login $login Logged in user
+     */
+    private function storeSecrets(Login $login): bool
+    {
+        $secrets = array_filter(
+            [
+                self::PREF_PRIVKEY => (string)$this->privkey,
+                self::PREF_WEBHOOK_SECRET => (string)$this->webhook_secret
+            ],
+            fn(string $value, string $name): bool => $value !== (string)$this->preferences->getPluginValue($name),
+            ARRAY_FILTER_USE_BOTH
+        );
+
+        return $secrets === [] || $this->preferences->setValues($secrets, $login);
     }
 
     /**

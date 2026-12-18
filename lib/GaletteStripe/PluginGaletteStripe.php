@@ -20,8 +20,10 @@ use Galette\Core\Plugins\ContentSecurityPolicyProviderInterface;
 use Galette\Core\Plugins\DashboardProviderInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\PermissionsProviderInterface;
+use Galette\Core\Plugins\PreferencesProviderInterface;
 use Galette\Core\Plugins\PublicPagesProviderInterface;
 use Galette\Core\Preferences;
+use Galette\Core\PreferencesSchema;
 use Galette\Core\GalettePlugin;
 
 /**
@@ -38,7 +40,8 @@ class PluginGaletteStripe extends GalettePlugin implements
     DashboardProviderInterface,
     PublicPagesProviderInterface,
     ContentSecurityPolicyProviderInterface,
-    PermissionsProviderInterface
+    PermissionsProviderInterface,
+    PreferencesProviderInterface
 {
     #[Inject]
     private readonly Db $zdb; //@phpstan-ignore-line injected from DI
@@ -78,6 +81,27 @@ class PluginGaletteStripe extends GalettePlugin implements
                 level: Authentication::ACCESS_ADMIN,
                 group: false
             ),
+        ];
+    }
+
+    /**
+     * Get the preferences the plugin declares
+     *
+     * Only secrets: Galette stores sensitive preferences encrypted.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function getPreferences(): array
+    {
+        $secret = [
+            'type' => PreferencesSchema::TYPE_STRING,
+            'default' => '',
+            'sensitive' => true
+        ];
+
+        return [
+            Stripe::PREF_PRIVKEY => $secret,
+            Stripe::PREF_WEBHOOK_SECRET => $secret
         ];
     }
 
@@ -225,10 +249,17 @@ class PluginGaletteStripe extends GalettePlugin implements
      * Database version of tables installed before versions tracking
      *
      * 0.0.x releases had their own prices table, dropped in 1.0.0 when
-     * amounts moved to core contributions types.
+     * amounts moved to core contributions types. 1.0.0 kept secrets in clear
+     * among the settings of the plugin.
      */
     public function getLegacyDbVersion(): ?float
     {
-        return $this->zdb->tableExists(STRIPE_PREFIX . 'types_cotisation_prices') ? 0.0 : null;
+        if ($this->zdb->tableExists(STRIPE_PREFIX . 'types_cotisation_prices')) {
+            return 0.0;
+        }
+
+        $select = $this->zdb->select(STRIPE_PREFIX . Stripe::TABLE);
+        $select->where(['nom_pref' => 'stripe_privkey']);
+        return $this->zdb->execute($select)->count() > 0 ? 1.0 : null;
     }
 }
