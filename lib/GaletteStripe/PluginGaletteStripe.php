@@ -80,7 +80,7 @@ class PluginGaletteStripe extends GalettePlugin implements MenuProviderInterface
     {
         return [
             [
-                'label' => _T("Payment form", "stripe"),
+                'label' => _T("Stripe payment form", "stripe"),
                 'route' => [
                     'name' => 'stripe_form'
                 ],
@@ -108,7 +108,7 @@ class PluginGaletteStripe extends GalettePlugin implements MenuProviderInterface
      */
     public function getPublicPageLabel(string $id): string
     {
-        return _T("Payment form", "stripe");
+        return _T("Stripe payment form", "stripe");
     }
 
     /**
@@ -126,7 +126,7 @@ class PluginGaletteStripe extends GalettePlugin implements MenuProviderInterface
 
         if ($preferences->showPublicPage($login, 'pref_stripe_publicpages_visibility_form')) {
             $contents[] = [
-                'label' => _T("Payment form", "stripe"),
+                'label' => _T("Stripe payment form", "stripe"),
                 'route' => [
                     'name' => 'stripe_form'
                 ],

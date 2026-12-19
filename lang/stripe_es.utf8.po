@@ -99,8 +99,8 @@ msgstr "Raya"
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:83
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:111
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:129
-msgid "Payment form"
-msgstr "Formulario de pago"
+msgid "Stripe payment form"
+msgstr "Formulario de pago Stripe"
 
 #: ../lib/GaletteStripe/StripeHistory.php:202
 msgid "None"

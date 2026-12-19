@@ -99,7 +99,7 @@ msgstr ""
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:83
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:111
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:129
-msgid "Payment form"
+msgid "Stripe payment form"
 msgstr ""
 
 #: ../lib/GaletteStripe/StripeHistory.php:202

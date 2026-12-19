@@ -79,7 +79,7 @@ class PluginGaletteStripe extends GaletteTestCase
         $plugin = $this->container->get(\GaletteStripe\PluginGaletteStripe::class);
 
         $this->assertSame(['form' => ['routes' => ['stripe_form']]], $plugin->getPublicPages());
-        $this->assertSame('Payment form', $plugin->getPublicPageLabel('stripe_form'));
+        $this->assertSame('Stripe payment form', $plugin->getPublicPageLabel('stripe_form'));
         $this->assertTrue(\Galette\Core\PreferencesSchema::isPublicPage($name));
         $this->assertSame($name, \Galette\Core\PreferencesSchema::getPublicPageRight('stripe_form'));
         $this->assertSame(

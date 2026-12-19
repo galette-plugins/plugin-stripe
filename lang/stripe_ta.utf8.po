@@ -97,8 +97,8 @@ msgstr "பட்டை"
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:83
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:111
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:129
-msgid "Payment form"
-msgstr "கட்டண படிவம்"
+msgid "Stripe payment form"
+msgstr "Stripe கட்டண படிவம்"
 
 #: ../lib/GaletteStripe/StripeHistory.php:202
 msgid "None"
