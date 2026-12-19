@@ -1,134 +1,57 @@
 ---
 title: Galette Stripe
-description: Plugin to handle membership fees and donations payments with Stripe
+description: Your members pay online, Galette keeps the accounts
 ---
 
-This plugin provides:
+Membership fees and donations are paid by card, or by any other method you
+enable on Stripe. Galette records the payment and extends the membership.
 
-* a payment form,
-* a payment history,
-* automatic creation of contributions in Galette once payments are validated.
+![The payment form of a cycling club: the member picks a fee or a donation, and the amount](images/home/form.png)
 
-![Payment form visible by users *not logged* into their account](images/form_public.jpg)
+## Paid in a few clicks
 
-> **Note** — This plugin requires your Galette instance to be publicly reachable and served with a valid SSL certificate.
+* **The right amount** Each type of contribution comes with its amount. Members can give more, never less.
+* **On Stripe's own page** Card numbers are typed at Stripe: Galette never sees them.
+* **The methods you choose** Cards, wallets, bank payments: you enable what suits your members in your Stripe account.
 
-## Installation
+![The payment page of Stripe, with the name of the club, the annual fee and the payment methods](images/home/checkout.png)
 
-First of all, download the plugin:
+## Nothing to type in afterwards
 
-* [Get latest Stripe plugin!](https://github.com/galette-plugins/plugin-stripe/releases/latest)
-* [Get Stripe plugin nightly build!](https://galette.eu/download/plugins/galette-plugin-stripe-dev.tar.bz2)
+* **The contribution is created** With its amount, its type, and Stripe as the payment type.
+* **The membership is extended** As soon as Stripe confirms the payment, without waiting for the treasurer.
+* **No payment, no contribution** A declined card or an abandoned payment leaves no trace in your accounts.
 
-Extract the downloaded archive into Galette `plugins` directory. For example, on Linux (replacing *{url}* and *{version}* with the corresponding values):
+![The contributions of the club: four fees and a donation, all paid with Stripe](images/home/contributions.png)
 
-```
-$ cd /var/www/html/galette/plugins
-$ wget {url}
-$ tar xjvf galette-plugin-stripe-{version}.tar.bz2
-```
+## Donations are welcome too
 
-## Database initialisation
+* **No account needed** Visitors give from the public pages. Membership fees are kept for members who are logged in.
+* **You choose who sees the form** Everyone, members only, or the team only.
+* **One list for everything** The history shows every payment, with the payer, the reason and the method. Donations from visitors are only there: you decide what to do with them.
 
-In order to work, this plugin requires several tables in the database. See the [Galette plugins management interface](https://doc.galette.eu/en/master/plugins/index.html#plugins-managment).
+![The payment history of the club: five payments by members, and the donation of a visitor](images/home/history.png)
 
-And that’s it; the *Stripe* plugin is installed. :)
+## Who does what?
 
-## Plugin usage
+### Members
 
-Once the plugin is installed, a *Stripe* group is added to the Galette menu when a user is logged-in, allowing administrators and staff members to define the settings of the plugin and view the payments history.
+They pay their fee, or give, from their account.
 
-![Plugin's menu](images/galette_menu.jpg)
+### Visitors
 
-The payment form is available from Galette's public pages.
+They can make a donation, if you let them.
 
-Only *logged-in* users can pay contributions *with membership extension* (or membership fees).
+### Staff members
 
-![Payment form visible by logged-in users](images/form.jpg)
+They follow the payments, and set up the plugin with the keys of the Stripe
+account.
 
-Visitors (users not *logged* into their account) can only pay contributions *without a membership extension* (or donations). In this case, no contribution is automatically created in Galette, the payment only appears in the plugin's payment history with the value "None" in the "Member" column.
+## Ready to get paid?
 
-![Payment history screen](images/history.jpg)
+You need a Stripe account, and a Galette that can be reached from the Internet
+over HTTPS. Stripe charges a fee on each payment, the plugin charges nothing: it
+is free and open source, and was created by Guillaume Agnieray. You can try it
+all in the sandbox of Stripe, without any real money.
 
-## Settings
-
-![Settings screen](images/settings.jpg)
-
-* **Stripe webhook endpoint URL**: URL to use to create a “Webhook” in your association’s account on Stripe ([read more below](#create-a-webhook-and-get-the-corresponding-secret-key)).
-* **Stripe webhook event**: name of the event to use to create a “Webhook” in your association’s account on Stripe ([read more below](#create-a-webhook-and-get-the-corresponding-secret-key)).
-* **Stripe public key**: you will find this information in your association’s account on Stripe ([read more below](#get-the-api-keys)).
-* **Stripe secret key**: you will find this information in your association’s account on Stripe ([read more below](#get-the-api-keys)).
-* **Stripe webhook secret key**: you will find this information in the details of the "Webhook" you need to create in your association’s account on Stripe ([read more below](#create-a-webhook-and-get-the-corresponding-secret-key)).
-* **Country of your Stripe account**: choose a country according to your Stripe account settings ([read more below](#get-the-country-and-currency-defined-in-your-account-settings)).
-* **Currency for payments**: choose a currency according to your Stripe account settings ([read more below](#get-the-country-and-currency-defined-in-your-account-settings)).
-* **Contribution types**: in this table, you can disable the [contribution types configured in Galette](https://doc.galette.eu/en/master/usermanual/contributions.html#contributions-types) that you do not want to be proposed as a payment reason on the payment form.
-
-  *Contribution types with a zero amount, or whose amount is not configured, will not be offered as payment reasons on the form, even if they are not marked as inactive in the table.*
-
-  > **Note** — A description, displayed below each payment reason proposed on the payment form, can be defined from the [configuration of the contributions types](https://doc.galette.eu/en/master/usermanual/contributions.html#contributions-types) of Galette.
-
-> **Note** — It is possible to decide who can access the payment form in Galette's settings. Choose the desired option in the [public pages visibility parameters](https://doc.galette.eu/en/master/usermanual/preferences.html#parameters).
-
-### Note about the sandbox mode
-
-![Stripe sandbox mode](images/stripe_menu_sandbox_mode.jpg)
-
-It is recommended to test the plugin's functionality in sandbox mode. To learn how to set up such a testing environment, please refer to the [Stripe documentation](https://docs.stripe.com/sandboxes).
-
-> **Warning** — In this mode, never use real credit card numbers, but only test cards (see the list of test cards from the [Stripe documentation](https://docs.stripe.com/testing#cards))
-
-## Configure your Stripe account
-
-To learn how to create an account, please refer to the [Stripe documentation](https://docs.stripe.com/get-started/account).
-
-### Get the country and currency defined in your account settings
-
-The choice of a country and a currency is usually requested when creating your account. You can find this information in your account settings:
-
-![Stripe settings menu](images/stripe_menu_settings.jpg)
-
-* *Settings > Business > Account details*
-
-![Country defined in the account settings](images/stripe_settings_country.jpg)
-
-* *Settings > Business > Bank accounts and currencies*
-
-![Currency defined in the account settings](images/stripe_settings_currency.jpg)
-
-### Create a Webhook and get the corresponding secret key
-
-The *Webhook* required for the proper functioning of the plugin can be created from the *Developers* menu (located at the bottom left of your dashboard):
-
-![Webhooks in developers menu](images/stripe_developers_menu_webhooks.jpg)
-
-The *Endpoint URL* to define in your webhook is indicated in the plugin settings (example: `https://YOUR_DOMAIN_NAME/plugins/stripe/webhook`).
-
-Only one *Event* needs to be defined in your webhook. It is also indicated in the plugin settings; it is `payment_intent.succeeded`.
-
-![Webhook created in Stripe account](images/stripe_webhook_config.jpg)
-
-Once created, you need to get the *webhook secret key* to define in the plugin settings. From the list of webhooks, click on the one your created:
-
-![Webhooks list in Stripe account](images/stripe_webhooks_list.jpg)
-
-The *webhook secret key* can be copied from it's details:
-
-![Webhook secret](images/stripe_webhook_secret.jpg)
-
-### Get the API keys
-
-The *API keys* required for the proper functioning of the plugin can be obtained from the *Developers* menu (located at the bottom left of your dashboard):
-
-![API keys in developers menu](images/stripe_developers_menu_api_keys.jpg)
-
-> **Note** — To reduce the potential impact of a compromise, create a *Restricted key*. This key can be created without customizing the permissions. Please refer to the [Stripe documentation](https://docs.stripe.com/keys#create-restricted-api-secret-key) for more information about restricted keys.
-
-![API keys created in Stripe account](images/stripe_api_keys.jpg)
-
-### Enable the necessary payment methods
-
-Stripe offers many payment methods. In your account settings, you should enable only the methods you wish to use.
-
-* *Settings > Payments > Payment methods*
-
-![Payment methods defined in the account settings](images/stripe_settings_payment_methods.jpg)
+**[Read the documentation](documentation.html)** [Ask a question](https://github.com/galette-plugins/plugin-stripe/issues)
