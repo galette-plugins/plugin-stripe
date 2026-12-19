@@ -98,8 +98,8 @@ msgstr "Смуга"
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:83
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:111
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:129
-msgid "Payment form"
-msgstr "Форма платежу"
+msgid "Stripe payment form"
+msgstr "Форма платежу Stripe"
 
 #: ../lib/GaletteStripe/StripeHistory.php:202
 msgid "None"

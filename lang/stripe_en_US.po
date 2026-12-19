@@ -102,8 +102,8 @@ msgstr "Stripe"
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:83
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:111
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:129
-msgid "Payment form"
-msgstr "Payment form"
+msgid "Stripe payment form"
+msgstr "Stripe payment form"
 
 #: ../lib/GaletteStripe/StripeHistory.php:202
 msgid "None"

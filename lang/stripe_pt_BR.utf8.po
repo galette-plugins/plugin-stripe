@@ -97,8 +97,8 @@ msgstr ""
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:83
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:111
 #: ../lib/GaletteStripe/PluginGaletteStripe.php:129
-msgid "Payment form"
-msgstr "Formulário de pagamento"
+msgid "Stripe payment form"
+msgstr "Formulário de pagamento Stripe"
 
 #: ../lib/GaletteStripe/StripeHistory.php:202
 msgid "None"
