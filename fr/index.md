@@ -45,7 +45,7 @@ Et c'est tout ; le plugin *Stripe* est installé. :)
 
 ## Utilisation du plugin
 
-Une fois le plugin installé, un groupe *Stipe* est ajouté au menu de Galette
+Une fois le plugin installé, un groupe *Stripe* est ajouté au menu de Galette
 lorsqu’un utilisateur est connecté, permettant aux administrateurs et membres du
 bureau de définir les préférences du plugin et de consulter l'historique des
 paiements.
