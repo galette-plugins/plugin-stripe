@@ -32,8 +32,8 @@ msgid ""
 "the issue to the staff."
 msgstr ""
 "<strong>Plaćanje možda neće raditi</strong>: došlo je do pogreške "
-"(zabilježene u zapisniku) pri učitavanju postavki Stripea iz baze "
-"podataka.<br/>Prijavite problem upravi."
+"(zabilježene u zapisniku) pri učitavanju postavki Stripea iz baze podataka."
+"<br/>Prijavite problem upravi."
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:71
 msgid "Our apologies for the annoyance."
