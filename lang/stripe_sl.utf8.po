@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-10-07 14:40+0200\n"
-"PO-Revision-Date: 2026-10-07 20:15+0000\n"
-"Last-Translator: Guillaume AGNIERAY <dev@agnieray.net>\n"
+"PO-Revision-Date: 2026-12-20 08:40+0000\n"
+"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "plugins-stripe/sl/>\n"
 "Language: sl\n"
@@ -18,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || "
 "n%100==4 ? 2 : 3;\n"
-"X-Generator: Weblate 2026.10.1.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:62
 msgid "Online payment"
@@ -43,7 +44,7 @@ msgid ""
 "Stripe keys have not been defined. Please ask an administrator to add them "
 "in the plugin's settings."
 msgstr ""
-"Črtasti ključi niso definirani. Prosite skrbnika, da jih doda v nastavitvah "
+"Ključi Stripe niso definirani. Prosite skrbnika, da jih doda v nastavitvah "
 "vtičnika."
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:109
@@ -84,11 +85,11 @@ msgstr "Izbrati morate valuto."
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:370
 msgid "Stripe settings have been saved."
-msgstr "Nastavitve črt so shranjene."
+msgstr "Nastavitve Stripe so shranjene."
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:376
 msgid "An error occurred saving stripe settings."
-msgstr "Pri shranjevanju nastavitev trakov je prišlo do napake."
+msgstr "Pri shranjevanju nastavitev Stripe je prišlo do napake."
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:596
 msgid "Payment done"
