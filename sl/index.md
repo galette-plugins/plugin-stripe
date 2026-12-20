@@ -108,7 +108,7 @@ vtičnika z vrednostjo »Brez« v stolpcu »Član«.
 
 ### Opomba o načinu peskovnika
 
-![Način črtastega peskovnika](images/stripe_menu_sandbox_mode.jpg)
+![Način peskovnika Stripe](images/stripe_menu_sandbox_mode.jpg)
 
 Priporočamo, da preizkusite delovanje vtičnika v načinu peskovnika. Če želite
 izvedeti, kako nastaviti takšno testno okolje, si oglejte [dokumentacijo
