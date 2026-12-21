@@ -1,31 +1,31 @@
 ---
 title: Galette Stripe
-description: Plugin to handle membership fees and donations payments with Stripe
+description: Insticksmodul för betalning av medlemsavgifter och donationer med Stripe
 ---
 
-This plugin provides:
+Insticksmodulen ger
 
-* a payment form,
-* a payment history,
-* automatic creation of contributions in Galette once payments are validated.
+* ett betalningsformulär,
+* en betalningshistorik,
+* automatisk registrering av bidrag i Galette när betalningar har bekräftats.
 
-![Payment form visible by users *not logged* into their
-account](images/form_public.jpg)
+![Betalningsformulär som visas för användare som *inte är
+inloggade*](images/form_public.jpg)
 
-> **Note** — This plugin requires your Galette instance to be publicly reachable
-> and served with a valid SSL certificate.
+> **Obs** — Din Galette-instans måste vara offentligt tillgänglig med ett
+> giltigt SSL-certifikat.
 
 ## Installation
 
-First of all, download the plugin:
+Hämta först insticksmodulen:
 
-* [Get latest Stripe
-  plugin!](https://github.com/galette-plugins/plugin-stripe/releases/latest)
-* [Get Stripe plugin nightly
-  build!](https://galette.eu/download/plugins/galette-plugin-stripe-dev.tar.bz2)
+* [Hämta senaste
+  Stripe-insticksmodulen!](https://github.com/galette-plugins/plugin-stripe/releases/latest)
+* [Hämta nattbygget av
+  Stripe-insticksmodulen!](https://galette.eu/download/plugins/galette-plugin-stripe-dev.tar.bz2)
 
-Extract the downloaded archive into Galette `plugins` directory. For example, on
-Linux (replacing *{url}* and *{version}* with the corresponding values):
+Packa upp det hämtade arkivet i Galettes katalog `plugins`. Under Linux kan du
+till exempel ersätta *{url}* och *{version}* med motsvarande värden:
 
 ```
 $ cd /var/www/html/galette/plugins
@@ -33,155 +33,153 @@ $ wget {url}
 $ tar xjvf galette-plugin-stripe-{version}.tar.bz2
 ```
 
-## Database initialisation
+## Initiera databasen
 
-In order to work, this plugin requires several tables in the database. See the
-[Galette plugins management
-interface](https://doc.galette.eu/en/master/plugins/index.html#plugins-managment).
+Insticksmodulen behöver flera tabeller i databasen för att fungera. Se [Galettes
+gränssnitt för
+insticksmoduler](https://doc.galette.eu/en/master/plugins/index.html#plugins-managment).
 
-And that’s it; the *Stripe* plugin is installed. :)
+Klart, *Stripe*-insticksmodulen är installerad. :)
 
-## Plugin usage
+## Använda insticksmodulen
 
-Once the plugin is installed, a *Stripe* group is added to the Galette menu when
-a user is logged-in, allowing administrators and staff members to define the
-settings of the plugin and view the payments history.
+När insticksmodulen installerats läggs gruppen *Stripe* till i Galettes meny när
+en användare är inloggad. Administratörer och personal kan då ange
+inställningarna och visa betalningshistoriken.
 
-![Plugin's menu](images/galette_menu.jpg)
+![Insticksmodulens meny](images/galette_menu.jpg)
 
-The payment form is available from Galette's public pages.
+Betalningsformuläret finns bland Galettes offentliga sidor.
 
-Only *logged-in* users can pay contributions *with membership extension* (or
-membership fees).
+Bara *inloggade* användare kan betala bidrag *som förlänger medlemskapet*
+(medlemsavgifter).
 
-![Payment form visible by logged-in users](images/form.jpg)
+![Betalningsformulär som visas för inloggade användare](images/form.jpg)
 
-Visitors (users not *logged* into their account) can only pay contributions
-*without a membership extension* (or donations). In this case, no contribution
-is automatically created in Galette, the payment only appears in the plugin's
-payment history with the value "None" in the "Member" column.
+Besökare som *inte är inloggade* kan bara betala bidrag *utan
+medlemsförlängning* (donationer). Då skapas inget bidrag automatiskt i Galette.
+Betalningen visas bara i insticksmodulens betalningshistorik med värdet ”Ingen”
+i kolumnen ”Medlem”.
 
-![Payment history screen](images/history.jpg)
+![Vyn med betalningshistorik](images/history.jpg)
 
-## Settings
+## Inställningar
 
-![Settings screen](images/settings.jpg)
+![Inställningsvyn](images/settings.jpg)
 
-* **Stripe webhook endpoint URL**: URL to use to create a “Webhook” in your
-  association’s account on Stripe ([read more
-  below](#create-a-webhook-and-get-the-corresponding-secret-key)).
-* **Stripe webhook event**: name of the event to use to create a “Webhook” in
-  your association’s account on Stripe ([read more
-  below](#create-a-webhook-and-get-the-corresponding-secret-key)).
-* **Stripe public key**: you will find this information in your association’s
-  account on Stripe ([read more below](#get-the-api-keys)).
-* **Stripe secret key**: you will find this information in your association’s
-  account on Stripe ([read more below](#get-the-api-keys)).
-* **Stripe webhook secret key**: you will find this information in the details
-  of the "Webhook" you need to create in your association’s account on Stripe
-  ([read more below](#create-a-webhook-and-get-the-corresponding-secret-key)).
-* **Country of your Stripe account**: choose a country according to your Stripe
-  account settings ([read more
-  below](#get-the-country-and-currency-defined-in-your-account-settings)).
-* **Currency for payments**: choose a currency according to your Stripe account
-  settings ([read more
-  below](#get-the-country-and-currency-defined-in-your-account-settings)).
-* **Contribution types**: in this table, you can disable the [contribution types
-  configured in
+* **URL för Stripes webhook-slutpunkt**: URL som används för att skapa en
+  ”Webhook” på föreningens Stripe-konto ([läs mer
+  nedan](#create-a-webhook-and-get-the-corresponding-secret-key)).
+* **Stripe-webhookhändelse**: namnet på händelsen som används för att skapa en
+  ”Webhook” på föreningens Stripe-konto ([läs mer
+  nedan](#create-a-webhook-and-get-the-corresponding-secret-key)).
+* **Stripes publika nyckel**: uppgiften finns på föreningens Stripe-konto ([läs
+  mer nedan](#get-the-api-keys)).
+* **Stripes hemliga nyckel**: uppgiften finns på föreningens Stripe-konto ([läs
+  mer nedan](#get-the-api-keys)).
+* **Hemlig nyckel för Stripes webhook**: uppgiften finns i detaljerna för den
+  ”Webhook” du behöver skapa på föreningens Stripe-konto ([läs mer
+  nedan](#create-a-webhook-and-get-the-corresponding-secret-key)).
+* **Land för ditt Stripe-konto**: välj land enligt inställningarna för
+  Stripe-kontot ([läs mer
+  nedan](#get-the-country-and-currency-defined-in-your-account-settings)).
+* **Valuta för betalningar**: välj valuta enligt inställningarna för
+  Stripe-kontot ([läs mer
+  nedan](#get-the-country-and-currency-defined-in-your-account-settings)).
+* **Bidragstyper**: i tabellen kan du inaktivera de [bidragstyper som
+  konfigurerats i
   Galette](https://doc.galette.eu/en/master/usermanual/contributions.html#contributions-types)
-  that you do not want to be proposed as a payment reason on the payment form.
+  och som du inte vill erbjuda som betalningsorsak i formuläret.
 
-  *Contribution types with a zero amount, or whose amount is not configured,
-  will not be offered as payment reasons on the form, even if they are not
-  marked as inactive in the table.*
+  *Bidragstyper med beloppet noll eller utan angivet belopp erbjuds inte som
+  betalningsorsak i formuläret, även om de inte är markerade som inaktiva i
+  tabellen.*
 
-  > **Note** — A description, displayed below each payment reason proposed on
-  > the payment form, can be defined from the [configuration of the
-  > contributions
-  > types](https://doc.galette.eu/en/master/usermanual/contributions.html#contributions-types)
-  > of Galette.
+  > **Obs** — En beskrivning som visas under varje betalningsorsak kan anges i
+  > [Galettes konfiguration av
+  > bidragstyper](https://doc.galette.eu/en/master/usermanual/contributions.html#contributions-types).
 
-> **Note** — It is possible to decide who can access the payment form in
-> Galette's settings. Choose the desired option in the [public pages visibility
-> parameters](https://doc.galette.eu/en/master/usermanual/preferences.html#parameters).
+> **Obs** — Du kan bestämma vilka som får använda betalningsformuläret i
+> Galettes inställningar. Välj önskat alternativ i [inställningarna för
+> offentliga sidors
+> synlighet](https://doc.galette.eu/en/master/usermanual/preferences.html#parameters).
 
-### Note about the sandbox mode
+### Om testläget
 
-![Stripe sandbox mode](images/stripe_menu_sandbox_mode.jpg)
+![Stripes testläge](images/stripe_menu_sandbox_mode.jpg)
 
-It is recommended to test the plugin's functionality in sandbox mode. To learn
-how to set up such a testing environment, please refer to the [Stripe
-documentation](https://docs.stripe.com/sandboxes).
+Vi rekommenderar att du testar insticksmodulen i testläget. Se [Stripes
+dokumentation](https://docs.stripe.com/sandboxes) för hur du konfigurerar en
+sådan testmiljö.
 
-> **Warning** — In this mode, never use real credit card numbers, but only test
-> cards (see the list of test cards from the [Stripe
-> documentation](https://docs.stripe.com/testing#cards))
+> **Varning** — Använd aldrig riktiga kreditkortsnummer i detta läge, bara
+> testkort. Se listan i [Stripes
+> dokumentation](https://docs.stripe.com/testing#cards).
 
-## Configure your Stripe account
+## Konfigurera ditt Stripe-konto
 
-To learn how to create an account, please refer to the [Stripe
-documentation](https://docs.stripe.com/get-started/account).
+Se [Stripes dokumentation](https://docs.stripe.com/get-started/account) för hur
+du skapar ett konto.
 
-### Get the country and currency defined in your account settings
+### Hämta landet och valutan i kontoinställningarna
 
-The choice of a country and a currency is usually requested when creating your
-account. You can find this information in your account settings:
+Land och valuta efterfrågas vanligtvis när du skapar kontot. Uppgifterna finns i
+kontoinställningarna:
 
-![Stripe settings menu](images/stripe_menu_settings.jpg)
+![Menyn med Stripe-inställningar](images/stripe_menu_settings.jpg)
 
 * *Settings > Business > Account details*
 
-![Country defined in the account settings](images/stripe_settings_country.jpg)
+![Land i kontoinställningarna](images/stripe_settings_country.jpg)
 
 * *Settings > Business > Bank accounts and currencies*
 
-![Currency defined in the account settings](images/stripe_settings_currency.jpg)
+![Valuta i kontoinställningarna](images/stripe_settings_currency.jpg)
 
-### Create a Webhook and get the corresponding secret key
+### Skapa en webhook och hämta dess hemliga nyckel
 
-The *Webhook* required for the proper functioning of the plugin can be created
-from the *Developers* menu (located at the bottom left of your dashboard):
+Den *Webhook* som behövs för att insticksmodulen ska fungera kan skapas via
+menyn *Developers* längst ned till vänster på kontrollpanelen:
 
-![Webhooks in developers menu](images/stripe_developers_menu_webhooks.jpg)
+![Webhooks i utvecklarmenyn](images/stripe_developers_menu_webhooks.jpg)
 
-The *Endpoint URL* to define in your webhook is indicated in the plugin settings
-(example: `https://YOUR_DOMAIN_NAME/plugins/stripe/webhook`).
+*Endpoint URL* för din webhook visas i insticksmodulens inställningar, till
+exempel `https://YOUR_DOMAIN_NAME/plugins/stripe/webhook`.
 
-Only one *Event* needs to be defined in your webhook. It is also indicated in
-the plugin settings; it is `payment_intent.succeeded`.
+Bara en *Event* behöver anges för din webhook. Den visas också i inställningarna
+och heter `payment_intent.succeeded`.
 
-![Webhook created in Stripe account](images/stripe_webhook_config.jpg)
+![Webhook skapad på Stripe-kontot](images/stripe_webhook_config.jpg)
 
-Once created, you need to get the *webhook secret key* to define in the plugin
-settings. From the list of webhooks, click on the one your created:
+När den skapats behöver du hämta dess *webhook secret key* till insticksmodulens
+inställningar. Klicka på den du skapade i listan över webhooks:
 
-![Webhooks list in Stripe account](images/stripe_webhooks_list.jpg)
+![Lista över webhooks på Stripe-kontot](images/stripe_webhooks_list.jpg)
 
-The *webhook secret key* can be copied from it's details:
+Den *hemliga webhook-nyckeln* kan kopieras från dess detaljer:
 
-![Webhook secret](images/stripe_webhook_secret.jpg)
+![Hemlig webhook-nyckel](images/stripe_webhook_secret.jpg)
 
-### Get the API keys
+### Hämta API-nycklarna
 
-The *API keys* required for the proper functioning of the plugin can be obtained
-from the *Developers* menu (located at the bottom left of your dashboard):
+De *API-nycklar* som krävs finns i menyn *Developers* längst ned till vänster på
+kontrollpanelen:
 
-![API keys in developers menu](images/stripe_developers_menu_api_keys.jpg)
+![API-nycklar i utvecklarmenyn](images/stripe_developers_menu_api_keys.jpg)
 
-> **Note** — To reduce the potential impact of a compromise, create a
-> *Restricted key*. This key can be created without customizing the permissions.
-> Please refer to the [Stripe
-> documentation](https://docs.stripe.com/keys#create-restricted-api-secret-key)
-> for more information about restricted keys.
+> **Obs** — Skapa en *Restricted key* för att minska följderna om nyckeln röjs.
+> Den kan skapas utan att anpassa behörigheterna. Se [Stripes
+> dokumentation](https://docs.stripe.com/keys#create-restricted-api-secret-key)
+> för mer information.
 
-![API keys created in Stripe account](images/stripe_api_keys.jpg)
+![API-nycklar skapade på Stripe-kontot](images/stripe_api_keys.jpg)
 
-### Enable the necessary payment methods
+### Aktivera nödvändiga betalningssätt
 
-Stripe offers many payment methods. In your account settings, you should enable
-only the methods you wish to use.
+Stripe erbjuder många betalningssätt. Aktivera bara dem du vill använda i
+kontoinställningarna.
 
 * *Settings > Payments > Payment methods*
 
-![Payment methods defined in the account
-settings](images/stripe_settings_payment_methods.jpg)
+![Betalningssätt i
+kontoinställningarna](images/stripe_settings_payment_methods.jpg)
