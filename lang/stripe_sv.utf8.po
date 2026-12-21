@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-10-07 14:40+0200\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
+"PO-Revision-Date: 2026-12-21 09:48+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/galette/plugins-"
 "stripe/sv/>\n"
 "Language: sv\n"
@@ -17,6 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: ../lib/GaletteStripe/Controllers/StripeController.php:62
 msgid "Online payment"
@@ -125,7 +127,7 @@ msgstr ""
 
 #: ../templates/default/stripe_success.html.twig:37
 msgid "Payment method"
-msgstr ""
+msgstr "Betalningssätt"
 
 #: ../templates/default/stripe_success.html.twig:41
 #: ../templates/default/stripe_form.html.twig:15
