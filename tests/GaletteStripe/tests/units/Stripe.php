@@ -207,8 +207,8 @@ class Stripe extends GaletteTestCase
             $stripe = new \GaletteStripe\Stripe($this->zdb, $preferences);
             $stripe->setPrivKey('sk_test_secret');
             $this->assertFalse($stripe->store($this->login));
+            $this->assertStringContainsString('cannot be stored', implode(' ', $preferences->getErrors()));
         });
-        $this->expectLogEntry(Analog::WARNING, 'Unable to store preferences');
         $this->assertSame('', $this->getStoredPref(\GaletteStripe\Stripe::PREF_PRIVKEY));
     }
 
