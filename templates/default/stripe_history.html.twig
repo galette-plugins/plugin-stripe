@@ -43,18 +43,15 @@
         },
         {
             'label': _T("Payer name", "stripe"),
-            'order': constant("GaletteStripe\\Filters\\StripeHistoryList::ORDERBY_PAYER"),
-            'collapse': true
+            'order': constant("GaletteStripe\\Filters\\StripeHistoryList::ORDERBY_PAYER")
         },
         {
             'label': _T("Member"),
-            'order': constant("GaletteStripe\\Filters\\StripeHistoryList::ORDERBY_MEMBER"),
-            'collapse': true
+            'order': constant("GaletteStripe\\Filters\\StripeHistoryList::ORDERBY_MEMBER")
         },
         {
             'label': _T("Reason", "stripe"),
-            'order': constant("GaletteStripe\\Filters\\StripeHistoryList::ORDERBY_REASON"),
-            'collapse': true
+            'order': constant("GaletteStripe\\Filters\\StripeHistoryList::ORDERBY_REASON")
         },
         {
             'label': _T("Amount"),
@@ -162,17 +159,17 @@
             <td class="left collapsing" data-col-label="{{ _T("Date") }}">
                 {{ log.history_date|date(_T("Y-m-d H:i:s")) }}
             </td>
-            <td class="left collapsing" data-col-label="{{ _T("Payment nb.", "stripe") }}">
+            <td class="left collapsing payment-number" data-col-label="{{ _T("Payment nb.", "stripe") }}">
                 {{ log.intent_id }}
             </td>
-            <td class="left collapsing" data-col-label="{{ _T("Payer name", "stripe") }}">
+            <td class="left" data-col-label="{{ _T("Payer name", "stripe") }}">
                 {% if log.payer_name is not empty %}
                     {{ log.payer_name }}
                 {% else %}
                     {{ _T("None given", "stripe") }}
                 {% endif %}
             </td>
-            <td class="left collapsing" data-col-label="{{ _T("Member") }}">
+            <td class="left" data-col-label="{{ _T("Member") }}">
                 {% if log.member_id != 0 %}
                     <a href="{{ url_for("member", {"id": log.member_id}) }}">
                 {% endif %}
@@ -181,7 +178,7 @@
                     </a>
                 {% endif %}
             </td>
-            <td class="left collapsing" data-col-label="{{ _T("Reason", "stripe") }}">
+            <td class="left" data-col-label="{{ _T("Reason", "stripe") }}">
                 {{ log.comments }}
             </td>
             <td class="right collapsing" data-col-label="{{ _T("Amount") }}">
