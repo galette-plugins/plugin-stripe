@@ -36,15 +36,17 @@ class PluginGaletteStripe extends GaletteTestCase
     /**
      * Get menu items routes
      *
+     * @param string $menu Menu key
+     *
      * @return array<string>
      */
-    private function getMenuRoutes(): array
+    private function getMenuRoutes(string $menu): array
     {
         $plugin = $this->container->get(\GaletteStripe\PluginGaletteStripe::class);
         $menus = $plugin->getMenus();
         return array_map(
             fn($item) => $item['route']['name'],
-            $menus['plugin_stripe']['items'] ?? []
+            $menus[$menu]['items'] ?? []
         );
     }
 
@@ -54,20 +56,48 @@ class PluginGaletteStripe extends GaletteTestCase
     public function testGetMenus(): void
     {
         $this->logSuperAdmin();
-        $this->assertSame(
-            [
-                'stripe_history',
-                'stripe_preferences',
-            ],
-            $this->getMenuRoutes()
-        );
+        $this->assertSame(['stripe_history'], $this->getMenuRoutes('plugin_stripe'));
+        //settings are in the configuration menu
+        $this->assertSame(['stripe_preferences'], $this->getMenuRoutes('configuration'));
         $this->login->logout();
 
         $member = $this->getMemberOne();
         $mdata = $this->dataAdherentOne();
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
         $this->assertSame($mdata['login_adh'], $member->login);
-        $this->assertSame([], $this->getMenuRoutes());
+        $this->assertSame([], $this->getMenuRoutes('plugin_stripe'));
+        $this->assertSame([], $this->getMenuRoutes('configuration'));
+    }
+
+    /**
+     * Permissions are declared in the plugin domain
+     */
+    public function testGetPermissions(): void
+    {
+        $permissions = $this->getPlugin()->getPermissions();
+        $this->assertSame(
+            ['stripe:history', 'stripe:configure', 'stripe:keys'],
+            array_map(fn($permission) => $permission->name, $permissions)
+        );
+        $this->assertSame(
+            [
+                \Galette\Core\Authentication::ACCESS_STAFF,
+                \Galette\Core\Authentication::ACCESS_STAFF,
+                \Galette\Core\Authentication::ACCESS_ADMIN
+            ],
+            array_map(fn($permission) => $permission->level, $permissions)
+        );
+    }
+
+    /**
+     * Stripe Checkout is allowed as a form target
+     */
+    public function testGetCspSources(): void
+    {
+        $this->assertSame(
+            ['form-action' => ['https://checkout.stripe.com']],
+            $this->getPlugin()->getCspSources()
+        );
     }
 
     /**
@@ -96,11 +126,11 @@ class PluginGaletteStripe extends GaletteTestCase
         $this->setRawPreference($name, \Galette\Enums\PublicPageVisibility::Everyone->value);
         $this->assertSame(['stripe_form'], array_map(
             fn($item) => $item['route']['name'],
-            $plugin->getPublicMenuItems()
+            $plugin->getPublicMenuItems($this->preferences, $this->login)
         ));
 
         $this->setRawPreference($name, \Galette\Enums\PublicPageVisibility::Inherit->value);
-        $this->assertSame([], $plugin->getPublicMenuItems());
+        $this->assertSame([], $plugin->getPublicMenuItems($this->preferences, $this->login));
     }
 
     /**
