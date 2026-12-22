@@ -26,5 +26,5 @@ return new PluginDefinition(
         'filter_stripe_history'     => 'stripe:history',
         'refresh_currencies'        => 'stripe:keys'
     ],
-    dbver: 1.00                                                  //DB version
+    dbver: 1.10                                                  //DB version
 );
