@@ -25,7 +25,6 @@
 {% endblock %}
 
 {% block header %}
-    {% set no_action = true %}
     {% set columns = [
         {
             'label': '#',
@@ -66,10 +65,6 @@
         {
             'label': _T("State", "stripe"),
             'order': constant("GaletteStripe\\Filters\\StripeHistoryList::ORDERBY_STATE"),
-            'collapse': true
-        },
-        {
-            'label': _T("Actions"),
             'collapse': true
         }
     ] %}
@@ -211,21 +206,20 @@
                     </span>
                 {% endif %}
             </td>
-            <td class="left" data-col-label="{{ _T("Actions") }}">
-                {% if log.receipt_url is not empty %}
-                    <a href="{{ log.receipt_url }}" class="icon-only" target="_blank">
-                        <i class="receipt green icon" aria-hidden="true"></i>
-                        <span class="visually-hidden">
-                            {{ _T("View Stripe receipt of payment nb. %1$s sent by email to the payer", "stripe")|replace({"%1$s": log.intent_id}) }}
-                        </span>
+            <td class="center actions_row collapsing">
+                {% set row_actions %}
+                    <a href="#" class="view-request item" data-modal="modal-{{ loop.index }}" title="{{ _T("View full request of payment nb. %1$s", "stripe")|replace({"%1$s": log.intent_id}) }}">
+                        <i class="info circle blue icon" aria-hidden="true"></i>
+                        <span class="text">{{ _T("Details") }}</span>
                     </a>
-                {% endif %}
-                <a href="#" class="icon-only view-request" data-modal="modal-{{ loop.index }}">
-                    <i class="info circle blue icon" aria-hidden="true"></i>
-                    <span class="visually-hidden">
-                        {{ _T("View full request of payment nb. %1$s", "stripe")|replace({"%1$s": log.intent_id}) }}
-                    </span>
-                </a>
+                    {% if log.receipt_url is not empty %}
+                        <a href="{{ log.receipt_url }}" class="item" target="_blank" title="{{ _T("View Stripe receipt of payment nb. %1$s sent by email to the payer", "stripe")|replace({"%1$s": log.intent_id}) }}">
+                            <i class="receipt green icon" aria-hidden="true"></i>
+                            <span class="text">{{ _T("Receipt") }}</span>
+                        </a>
+                    {% endif %}
+                {% endset %}
+                {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(log.intent_id)} %}
             </td>
         </tr>
     {% else %}
