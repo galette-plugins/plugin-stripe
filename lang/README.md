@@ -1,4 +1,3 @@
-1. Extract strings to translate using `make extract`
-2. Update `.po` files from `.pot` using `make po`
-3. Translate `.po` files
-4. Run `make` to generate `.mo` files
+1. Extract strings to translate using `make extract` (it calls `bin/console dev:extract` of Galette)
+2. Translate on [Weblate](https://hosted.weblate.org/projects/galette/), which updates `.po` files from the `.pot` one
+3. Run `make mo` to generate `.mo` files
