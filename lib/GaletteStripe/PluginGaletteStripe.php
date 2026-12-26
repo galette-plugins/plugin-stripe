@@ -97,7 +97,7 @@ class PluginGaletteStripe extends GalettePlugin implements MenuProviderInterface
     public function getPublicPages(): array
     {
         return [
-            'form' => ['routes' => ['stripe_form']],
+            'form' => ['routes' => ['stripe_form', 'stripe_formCheckout']],
         ];
     }
 
