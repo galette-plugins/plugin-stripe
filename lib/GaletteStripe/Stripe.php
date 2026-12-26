@@ -11,7 +11,9 @@ declare(strict_types=1);
 namespace GaletteStripe;
 
 use Analog\Analog;
+use Galette\Core\AuthThrottle;
 use Galette\Core\Db;
+use Galette\Core\History;
 use Galette\Core\Login;
 use Galette\Core\Preferences;
 use Galette\Entity\ContributionsTypes;
@@ -720,5 +722,25 @@ class Stripe
     public function unsetInactives(): void
     {
         $this->inactives = [];
+    }
+
+    /**
+     * Get the user IP address, as submissions are counted
+     *
+     * @return string Grouped address, "unknown" when it cannot be determined, empty from the command line
+     */
+    public function getUserIPAddress(): string
+    {
+        // No client to count against, from the command line
+        if (!isset($_SERVER['REMOTE_ADDR'])) {
+            return '';
+        }
+
+        // History resolves the address the way the rest of Galette does: the
+        // preferences say how many proxies sit in front of the site, if any
+        $address = AuthThrottle::normalizeAddress(History::findUserIPAddress($this->preferences));
+
+        // An unknown address is still counted, all together
+        return $address !== '' ? $address : 'unknown';
     }
 }
