@@ -50,21 +50,14 @@ class StripeController extends AbstractPluginController
     /**
      * Main form
      *
-     * @param Request      $request  PSR Request
-     * @param Response     $response PSR Response
-     * @param AuthThrottle $throttle Submissions throttle
+     * @param Request  $request  PSR Request
+     * @param Response $response PSR Response
      */
-    public function form(Request $request, Response $response, AuthThrottle $throttle): Response
+    public function form(Request $request, Response $response): Response
     {
         $stripe = new Stripe($this->zdb, $this->preferences);
 
         $current_url = $this->preferences->getURL();
-        $address = $stripe->getUserIPAddress();
-
-        // When a member is logged there is nothing left to hold against its address
-        if ($this->login->isLogged() && $address !== '') {
-            $throttle->clearEvent(self::THROTTLE_SCOPE, $address);
-        }
 
         $params = [
             'stripe'        => $stripe,
