@@ -117,7 +117,7 @@ class StripeController extends AbstractPluginController
         // Check the amount, accepting a decimal comma
         $amount = $stripe_request['amount'] ?? '';
         $amount = is_string($amount) ? str_replace(',', '.', trim($amount)) : '';
-        if (!is_numeric($amount)) {
+        if (!is_numeric($amount) || $stripe->getUnitAmount($amount, (string)$stripe->getCurrency()) === null) {
             $this->flash->addMessage(
                 'error_detected',
                 _T("Please enter an amount.", "stripe")

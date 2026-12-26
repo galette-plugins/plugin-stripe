@@ -82,7 +82,7 @@
                     $('#stripeForm').submit(function(e) {
                         var _checked = $('input:checked');
                         if (_checked.length == 0 ) {
-                            alert("{{ _T("You have to select an option.", "stripe") }}");
+                            alert("{{ _T("You have to select an option.", "stripe")|e('js') }}");
                             return false;
                         } else {
                             var _current_amount = parseFloat($('#amount').val());

@@ -333,7 +333,9 @@ class StripeController extends GaletteRoutingTestCase
         $member = $this->getMemberOne();
         $this->logMember($this->dataAdherentOne());
 
-        foreach (['', 'abc', '12abc', ['12']] as $amount) {
+        //including numbers too high to be charged
+        $amounts = ['', 'abc', '12abc', ['12'], '1000000', '184467440737095552', '1e400'];
+        foreach ($amounts as $amount) {
             $this->expectCheckoutRefused(
                 $this->postCheckout(['item_id' => '5', 'amount' => $amount]),
                 _T("Please enter an amount.", "stripe")
@@ -368,6 +370,15 @@ class StripeController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->assertCount(2, $this->api_calls);
         $this->assertSame(1999, $this->api_calls[1]['params']['line_items'][0]['price_data']['unit_amount']);
+
+        //highest amount
+        $test_response = $this->postCheckout(['item_id' => '5', 'amount' => '999999.99']);
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertCount(3, $this->api_calls);
+        $this->assertSame(
+            Stripe::MAX_UNIT_AMOUNT,
+            $this->api_calls[2]['params']['line_items'][0]['price_data']['unit_amount']
+        );
     }
 
     /**

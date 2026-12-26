@@ -29,6 +29,8 @@ use Stripe\StripeClient;
 class Stripe
 {
     public const string TABLE = 'preferences';
+    //Stripe does not charge more than 8 digits, in the smallest unit of the currency
+    public const int MAX_UNIT_AMOUNT = 99999999;
 
     /** @var array<int, array<string,mixed>> */
     private array $prices;
@@ -249,6 +251,24 @@ class Stripe
     }
 
     /**
+     * Get an amount in the smallest unit of the currency, as Stripe expects it
+     *
+     * @param string $amount   Amount of payment
+     * @param string $currency Currency used
+     *
+     * @return ?int Null if the amount cannot be charged
+     */
+    public function getUnitAmount(string $amount, string $currency): ?int
+    {
+        //19.99 * 100 is 1998.9999999999998
+        $unit_amount = $this->isZeroDecimal($currency) ? round((float)$amount) : round((float)$amount * 100);
+        if (!is_finite($unit_amount) || abs($unit_amount) > self::MAX_UNIT_AMOUNT) {
+            return null;
+        }
+        return (int)$unit_amount;
+    }
+
+    /**
      * Stripe Checkout
      *
      * @param array<string, mixed> $metadata Array of metadata to transmit with payment
@@ -260,8 +280,10 @@ class Stripe
     {
         try {
             $stripe = new StripeClient($this->getPrivKey());
-            //19.99 * 100 is 1998.9999999999998
-            $checkout_amount = $this->isZeroDecimal($currency) ? round((float)$amount) : round((float)$amount * 100);
+            $checkout_amount = $this->getUnitAmount($amount, $currency);
+            if ($checkout_amount === null) {
+                throw new \UnexpectedValueException('Amount is out of bounds');
+            }
             $session = $stripe->checkout->sessions->create([
                 'success_url' => $this->preferences->getURL() . '/plugins/stripe/success?session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url' => $this->preferences->getURL() . '/plugins/stripe/cancel',
@@ -272,7 +294,7 @@ class Stripe
                             'product_data' => [
                                 'name' => $metadata['item_name']
                             ],
-                            'unit_amount' => (int)$checkout_amount
+                            'unit_amount' => $checkout_amount
                         ],
                         'quantity' => 1
                     ],
