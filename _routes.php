@@ -9,6 +9,7 @@
 declare(strict_types=1);
 
 use Galette\Middleware\Authenticate;
+use Galette\Middleware\PublicPages;
 use GaletteStripe\Controllers\StripeController;
 use Slim\Routing\RouteCollectorProxy;
 
@@ -31,12 +32,12 @@ $app->post(
 $app->get(
     '/form',
     [StripeController::class, 'form']
-)->setName('stripe_form');
+)->setName('stripe_form')->add(PublicPages::class);
 
 $app->post(
     '/form',
     [StripeController::class, 'formCheckout']
-)->setName('stripe_formCheckout');
+)->setName('stripe_formCheckout')->add(PublicPages::class);
 
 $app->get(
     '/logs[/{option:order|reset|page}/{value}]',
