@@ -8,21 +8,23 @@
 
 declare(strict_types=1);
 
-/** @var \Galette\Core\Plugins $this */
-$this->register(
+use Galette\Core\Plugins\PluginDefinition;
+
+return new PluginDefinition(
     name: 'Galette Stripe',                                      //Name
     desc: 'Stripe integration',                                  //Short description
     author: 'Mathieu PELLEGRIN, Manuel HER, Guillaume AGNIERAY', //Author
     version: '1.0.0',                                            //Version
-    compver: '1.3.0',                                            //Galette compatible version
+    compver: '2.0.0',                                            //Galette compatible version
     route: 'stripe',                                             //Routing name and translation domain
     date: '2026-10-08',                                          //Release date
     acls: [                                                      //Permissions needed
-        'stripe_preferences'        => 'staff',
-        'store_stripe_preferences'  => 'staff',
-        'stripe_history'            => 'staff',
-        'filter_stripe_history'     => 'staff',
-        'refresh_currencies'        => 'admin'
+        //exact names: Galette catches every route containing "preferences" or "history" in a regular expression
+        'stripe_preferences'        => 'stripe:configure',
+        'store_stripe_preferences'  => 'stripe:configure',
+        'stripe_history'            => 'stripe:history',
+        'filter_stripe_history'     => 'stripe:history',
+        'refresh_currencies'        => 'stripe:keys'
     ],
     dbver: 1.00                                                  //DB version
 );
