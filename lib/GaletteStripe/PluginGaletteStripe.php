@@ -18,6 +18,7 @@ use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\PublicPagesProviderInterface;
 use Galette\Core\Preferences;
 use Galette\Core\GalettePlugin;
+use Galette\Enums\PublicPageVisibility;
 
 /**
  * Plugin Galette Legal Notices
@@ -97,7 +98,11 @@ class PluginGaletteStripe extends GalettePlugin implements MenuProviderInterface
     public function getPublicPages(): array
     {
         return [
-            'form' => ['routes' => ['stripe_form']],
+            'form' => [
+                'routes' => ['stripe_form', 'stripe_formCheckout'],
+                //late members and donors must be able to pay
+                'default' => PublicPageVisibility::Everyone->value
+            ],
         ];
     }
 

@@ -161,6 +161,11 @@ class StripeController extends AbstractPluginController
                     ->withStatus(301)
                     ->withHeader('Location', $this->routeparser->urlFor('stripe_form'));
             } else {
+                //the return page will only display payments started here
+                $checkouts = $this->session->stripe_checkouts ?? [];
+                $checkouts[] = (string)$checkout['id'];
+                $this->session->stripe_checkouts = array_slice($checkouts, -10);
+
                 return $response
                     ->withStatus(301)
                     ->withHeader('Location', $checkout['url']);
@@ -575,6 +580,14 @@ class StripeController extends AbstractPluginController
 
         if (!$session_id) {
             throw new HttpNotFoundException($request);
+        }
+
+        if (!in_array($session_id, $this->session->stripe_checkouts ?? [], strict: true)) {
+            Analog::log(
+                'Stripe checkout has not been started from this session, its details are not displayed.',
+                Analog::WARNING
+            );
+            throw new HttpForbiddenException($request);
         }
 
         try {

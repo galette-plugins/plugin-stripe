@@ -13,6 +13,7 @@ namespace GaletteStripe\Controllers\tests\units;
 use Analog\Analog;
 use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
+use Galette\Enums\PublicPageVisibility;
 use Galette\Tests\GaletteRoutingTestCase;
 use GaletteStripe\Stripe;
 use GaletteStripe\StripeHistory;
@@ -51,6 +52,9 @@ class StripeController extends GaletteRoutingTestCase
     public function setUp(): void
     {
         parent::setUp();
+        //payment form is open to everyone, unless a test decides otherwise
+        $this->setRawPreference('pref_bool_publicpages', value: true);
+        $this->setRawPreference('pref_stripe_publicpages_visibility_form', PublicPageVisibility::Everyone->value);
         $this->api_calls = [];
         //never reach Stripe: answer as the API would
         ApiRequestor::setHttpClient(
@@ -117,6 +121,20 @@ class StripeController extends GaletteRoutingTestCase
                             'id' => 'cs_test',
                             'object' => 'checkout.session',
                             'url' => 'https://checkout.stripe.com/c/pay/cs_test'
+                        ],
+                        $path === '/v1/checkout/sessions/cs_test' => [
+                            'id' => 'cs_test',
+                            'object' => 'checkout.session',
+                            'payment_intent' => 'pi_test'
+                        ],
+                        $path === '/v1/payment_intents/pi_test' => [
+                            'id' => 'pi_test',
+                            'object' => 'payment_intent',
+                            'amount_received' => 1250,
+                            'created' => 1790000000,
+                            'metadata' => ['item_id' => '5', 'item_name' => 'donation in money'],
+                            'payment_method_types' => ['card'],
+                            'status' => 'succeeded'
                         ],
                         default => null
                     };
@@ -500,6 +518,92 @@ class StripeController extends GaletteRoutingTestCase
         $this->expectNoLogEntry();
         $this->assertSame(0, $this->countHistory());
         $this->assertSame(0, $this->countContributions($member->id));
+    }
+
+    /**
+     * Payment form follows its visibility, displayed as well as submitted
+     */
+    public function testFormVisibility(): void
+    {
+        $name = 'pref_stripe_publicpages_visibility_form';
+        $this->setTypeAmount(5, 10);
+        $this->setStripePref('stripe_pubkey', 'pk_test_public');
+        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setRawPreference(
+            'pref_publicpages_visibility_generic',
+            PublicPageVisibility::Everyone->value
+        );
+
+        foreach ([PublicPageVisibility::Hidden, PublicPageVisibility::StaffOnly] as $visibility) {
+            $this->setRawPreference($name, $visibility->value);
+            $responses = [
+                $this->app->handle($this->createRequest('stripe_form')),
+                $this->postCheckout(['item_id' => '5', 'amount' => '10'])
+            ];
+            foreach ($responses as $test_response) {
+                $this->assertSame(302, $test_response->getStatusCode());
+                $this->assertSame([$this->routeparser->urlFor('slash')], $test_response->getHeader('Location'));
+            }
+            $this->expectFlashData(['error_detected' => [_T("Unauthorized"), _T("Unauthorized")]]);
+        }
+        $this->assertSame([], $this->api_calls);
+
+        //its own visibility prevails over the default one
+        $this->setRawPreference(
+            'pref_publicpages_visibility_generic',
+            PublicPageVisibility::Hidden->value
+        );
+        $this->setRawPreference($name, PublicPageVisibility::Everyone->value);
+        $this->assertSame(200, $this->app->handle($this->createRequest('stripe_form'))->getStatusCode());
+        $this->expectCheckoutRefused(
+            $this->postCheckout(['item_id' => '9999', 'amount' => '10']),
+            _T("You have to select an option.", "stripe")
+        );
+    }
+
+    /**
+     * Get the return page of a payment
+     *
+     * @param array<string, mixed> $query Query parameters
+     */
+    private function getReturnPage(array $query): ResponseInterface
+    {
+        $request = $this->createRequest(
+            route_name: 'stripe_success',
+            route_args: [],
+            method: 'GET',
+            content_type: 'text/html',
+            query_params: $query
+        );
+        return $this->app->handle($request);
+    }
+
+    /**
+     * Return page only displays payments started from the current session
+     */
+    public function testReturnPageOnlyShowsOwnCheckouts(): void
+    {
+        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setTypeAmount(5, 10);
+
+        foreach (['cs_test', ['cs_test']] as $session_id) {
+            $test_response = $this->getReturnPage(['session_id' => $session_id]);
+            $this->assertSame(403, $test_response->getStatusCode());
+            $this->expectLogEntry(Analog::WARNING, 'has not been started from this session');
+            $this->expectNoLogEntry();
+        }
+        //Stripe has not been called
+        $this->assertSame([], $this->api_calls);
+
+        $test_response = $this->postCheckout(['item_id' => '5', 'amount' => '12.50']);
+        $this->assertSame(['https://checkout.stripe.com/c/pay/cs_test'], $test_response->getHeader('Location'));
+        $this->assertSame(['cs_test'], $this->session->stripe_checkouts);
+
+        $test_response = $this->getReturnPage(['session_id' => 'cs_test']);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->expectNoLogEntry();
+        $this->assertStringContainsString('donation in money', (string)$test_response->getBody());
+        $this->assertCount(3, $this->api_calls);
     }
 
     /**

@@ -78,12 +78,21 @@ class PluginGaletteStripe extends GaletteTestCase
         $name = 'pref_stripe_publicpages_visibility_form';
         $plugin = $this->container->get(\GaletteStripe\PluginGaletteStripe::class);
 
-        $this->assertSame(['form' => ['routes' => ['stripe_form']]], $plugin->getPublicPages());
+        $this->assertSame(
+            [
+                'form' => [
+                    'routes' => ['stripe_form', 'stripe_formCheckout'],
+                    'default' => \Galette\Enums\PublicPageVisibility::Everyone->value
+                ]
+            ],
+            $plugin->getPublicPages()
+        );
         $this->assertSame('Stripe payment form', $plugin->getPublicPageLabel('stripe_form'));
         $this->assertTrue(\Galette\Core\PreferencesSchema::isPublicPage($name));
         $this->assertSame($name, \Galette\Core\PreferencesSchema::getPublicPageRight('stripe_form'));
+        $this->assertSame($name, \Galette\Core\PreferencesSchema::getPublicPageRight('stripe_formCheckout'));
         $this->assertSame(
-            \Galette\Enums\PublicPageVisibility::Inherit->value,
+            \Galette\Enums\PublicPageVisibility::Everyone->value,
             \Galette\Core\PreferencesSchema::get($name)['default']
         );
 
