@@ -184,7 +184,9 @@ class PluginGaletteStripe extends GalettePlugin implements
                 'route' => [
                     'name' => 'stripe_form'
                 ],
-                'icon' => 'credit_card'
+                'icon' => 'credit_card',
+                //drawing displayed instead of the emoji, since Galette 2.0
+                'image' => 'images/dashboard.svg'
             ];
         }
         return $contents;
