@@ -1,0 +1,7 @@
+* 2027-01-02 - 1.0.1
+- Limit submissions of the public payment form
+- Improve access control on the payment form and its return page
+- Open the payment form to everyone by default
+- Refuse amounts too high to be charged
+- Fix the documentation link
+- Update translations
