@@ -114,10 +114,10 @@ class StripeController extends AbstractPluginController
             if ($delay > 0) {
                 $this->flash->addMessage(
                     'error_detected',
-                    str_replace(
-                        '%seconds',
-                        (string)$delay,
-                        _T("Too many requests. Please try again in %seconds seconds.", "stripe")
+                    sprintf(
+                        //TRANS: %1$s is the number of seconds to wait
+                        _T('Too many requests. Please try again in %1$s seconds.', "stripe"),
+                        $delay
                     )
                 );
                 return $response
