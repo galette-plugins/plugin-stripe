@@ -13,11 +13,13 @@ namespace GaletteStripe\Controllers;
 use Analog\Analog;
 use DI\Attribute\Inject;
 use Galette\Controllers\AbstractPluginController;
+use Galette\Controllers\Attributes\Route;
 use Galette\Core\AuthThrottle;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
 use Galette\Entity\PaymentType;
+use Galette\Middleware\PublicPages;
 use GaletteStripe\Stripe;
 use GaletteStripe\StripeHistory;
 use GaletteStripe\Filters\StripeHistoryList;
@@ -53,6 +55,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'stripe_form', pattern: '/form', requiresAuth: false, middleware: [PublicPages::class])]
     public function form(Request $request, Response $response): Response
     {
         $stripe = new Stripe($this->zdb, $this->preferences);
@@ -92,47 +95,70 @@ class StripeController extends AbstractPluginController
     }
 
     /**
+     * Throttle public form submissions
+     *
+     * @param Stripe       $stripe   Stripe instance
+     * @param AuthThrottle $throttle Submissions throttle
+     *
+     * @return int Seconds to wait before another submission, 0 if accepted
+     */
+    private function throttleSubmission(Stripe $stripe, AuthThrottle $throttle): int
+    {
+        $address = $stripe->getUserIPAddress();
+        if ($this->login->isLogged() || $address === '') {
+            return 0;
+        }
+
+        // Asked before anything is done, so that a caller being refused costs
+        // nothing but a lookup
+        $delay = $throttle->getDelayForEvent(self::THROTTLE_SCOPE, $address);
+        if ($delay > 0) {
+            return $delay;
+        }
+
+        // The attempt is counted, not its outcome: what is limited is how many
+        // times the form can be submitted, whatever it answers
+        $throttle->recordEvent(
+            scope: self::THROTTLE_SCOPE,
+            identifier: $address,
+            attempts: 120,
+            window: 3600
+        );
+        return 0;
+    }
+
+    /**
      * Checkout form
      *
      * @param Request      $request  PSR Request
      * @param Response     $response PSR Response
      * @param AuthThrottle $throttle Submissions throttle
      */
+    #[Route(
+        name: 'stripe_formCheckout',
+        pattern: '/form',
+        methods: 'POST',
+        requiresAuth: false,
+        middleware: [PublicPages::class]
+    )]
     public function formCheckout(Request $request, Response $response, AuthThrottle $throttle): Response
     {
         $stripe_request = $request->getParsedBody();
         $stripe = new Stripe($this->zdb, $this->preferences);
-        $adherent = new Adherent($this->zdb);
 
-        $address = $stripe->getUserIPAddress();
-
-        // Throttle public form submissions
-        if (!$this->login->isLogged() && $address !== '') {
-            // Asked before anything is done, so that a caller being refused costs
-            // nothing but a lookup
-            $delay = $throttle->getDelayForEvent(self::THROTTLE_SCOPE, $address);
-            if ($delay > 0) {
-                $this->flash->addMessage(
-                    'error_detected',
-                    sprintf(
-                        //TRANS: %1$s is the number of seconds to wait
-                        _T('Too many requests. Please try again in %1$s seconds.', "stripe"),
-                        $delay
-                    )
-                );
-                return $response
-                    ->withStatus(301)
-                    ->withHeader('Location', $this->routeparser->urlFor('stripe_form'));
-            }
-
-            // The attempt is counted, not its outcome: what is limited is how many
-            // times the form can be submitted, whatever it answers
-            $throttle->recordEvent(
-                scope: self::THROTTLE_SCOPE,
-                identifier: $address,
-                attempts: 120,
-                window: 3600
+        $delay = $this->throttleSubmission($stripe, $throttle);
+        if ($delay > 0) {
+            $this->flash->addMessage(
+                'error_detected',
+                sprintf(
+                    //TRANS: %1$s is the number of seconds to wait
+                    _T('Too many requests. Please try again in %1$s seconds.', "stripe"),
+                    $delay
+                )
             );
+            return $response
+                ->withStatus(301)
+                ->withHeader('Location', $this->routeparser->urlFor('stripe_form'));
         }
 
         // Only reasons proposed to the current user can be paid
@@ -177,7 +203,6 @@ class StripeController extends AbstractPluginController
             $metadata = [];
 
             if ($this->login->isLogged() && !$this->login->isSuperAdmin()) {
-                $adherent->load($this->login->id);
                 $metadata['member_id'] = $this->login->id;
             }
 
@@ -216,6 +241,7 @@ class StripeController extends AbstractPluginController
      * @param string|null     $option   Either order, reset or page
      * @param string|int|null $value    Option value
      */
+    #[Route(name: 'stripe_history', pattern: '/logs[/{option:order|reset|page}/{value}]')]
     public function history(
         Request $request,
         Response $response,
@@ -228,7 +254,7 @@ class StripeController extends AbstractPluginController
         if (isset($this->session->filter_stripe_history)) {
             $filters = $this->session->filter_stripe_history;
         } else {
-            $filters = new StripeHistoryList();
+            $filters = new StripeHistoryList($this->preferences);
         }
 
         if (isset($request->getQueryParams()['nbshow'])) {
@@ -280,11 +306,12 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'filter_stripe_history', pattern: '/history/filter', methods: 'POST')]
     public function filter(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
 
-        $filters = $this->session->filter_stripe_history ?? new StripeHistoryList();
+        $filters = $this->session->filter_stripe_history ?? new StripeHistoryList($this->preferences);
 
         if (isset($post['clear_filter'])) {
             $filters->reinit();
@@ -332,13 +359,13 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'stripe_preferences', pattern: '/preferences')]
     public function preferences(Request $request, Response $response): Response
     {
-        if ($this->session->stripe !== null) {
-            $stripe = $this->session->stripe;
-            $this->session->stripe = null;
-        } else {
-            $stripe = new Stripe($this->zdb, $this->preferences);
+        $stripe = new Stripe($this->zdb, $this->preferences);
+        $kept = $this->pullFormValues('stripe_preferences');
+        if ($kept !== null) {
+            $this->setPreferences($stripe, $kept);
         }
 
         $current_country = $stripe->getCountry();
@@ -371,32 +398,12 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'store_stripe_preferences', pattern: '/preferences', methods: 'POST')]
     public function storePreferences(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
         $stripe = new Stripe($this->zdb, $this->preferences);
-
-        if (isset($post['stripe_pubkey']) && $this->login->isAdmin()) {
-            $stripe->setPubKey($post['stripe_pubkey']);
-        }
-        //secrets are never displayed, an empty value keeps the current one
-        if (isset($post['stripe_privkey']) && trim($post['stripe_privkey']) !== '' && $this->login->isAdmin()) {
-            $stripe->setPrivKey(trim($post['stripe_privkey']));
-        }
-        if (isset($post['stripe_webhook_secret']) && trim($post['stripe_webhook_secret']) !== '' && $this->login->isAdmin()) {
-            $stripe->setWebhookSecret(trim($post['stripe_webhook_secret']));
-        }
-        if (isset($post['stripe_country']) && $this->login->isAdmin()) {
-            $stripe->setCountry($post['stripe_country']);
-        }
-        if (isset($post['stripe_currency']) && $this->login->isAdmin()) {
-            $stripe->setCurrency($post['stripe_currency']);
-        }
-        if (isset($post['inactives'])) {
-            $stripe->setInactives($post['inactives']);
-        } else {
-            $stripe->unsetInactives();
-        }
+        $this->setPreferences($stripe, $post);
 
         if ($stripe->getCurrency() === '') {
             $this->flash->addMessage(
@@ -410,7 +417,9 @@ class StripeController extends AbstractPluginController
                     _T('Stripe settings have been saved.', 'stripe')
                 );
             } else {
-                $this->session->stripe = $stripe;
+                //secrets are never displayed again
+                unset($post['stripe_privkey'], $post['stripe_webhook_secret']);
+                $this->keepFormValues('stripe_preferences', $post);
                 $this->flash->addMessage(
                     'error_detected',
                     _T('An error occurred saving stripe settings.', 'stripe')
@@ -424,11 +433,43 @@ class StripeController extends AbstractPluginController
     }
 
     /**
+     * Set settings from posted values
+     *
+     * @param Stripe               $stripe Stripe settings
+     * @param array<string, mixed> $post   Posted values
+     */
+    private function setPreferences(Stripe $stripe, array $post): void
+    {
+        if (isset($post['stripe_pubkey']) && $this->accessControl->can('stripe:keys')) {
+            $stripe->setPubKey($post['stripe_pubkey']);
+        }
+        //secrets are never displayed, an empty value keeps the current one
+        if (isset($post['stripe_privkey']) && trim($post['stripe_privkey']) !== '' && $this->accessControl->can('stripe:keys')) {
+            $stripe->setPrivKey(trim($post['stripe_privkey']));
+        }
+        if (isset($post['stripe_webhook_secret']) && trim($post['stripe_webhook_secret']) !== '' && $this->accessControl->can('stripe:keys')) {
+            $stripe->setWebhookSecret(trim($post['stripe_webhook_secret']));
+        }
+        if (isset($post['stripe_country']) && $this->accessControl->can('stripe:keys')) {
+            $stripe->setCountry($post['stripe_country']);
+        }
+        if (isset($post['stripe_currency']) && $this->accessControl->can('stripe:keys')) {
+            $stripe->setCurrency($post['stripe_currency']);
+        }
+        if (isset($post['inactives'])) {
+            $stripe->setInactives($post['inactives']);
+        } else {
+            $stripe->unsetInactives();
+        }
+    }
+
+    /**
      * Ajax currencies list refresh
      *
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'refresh_currencies', pattern: '/ajax/currencies', methods: 'POST')]
     public function refreshCurrencies(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
@@ -458,6 +499,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'stripe_webhook', pattern: '/webhook', methods: 'POST', requiresAuth: false)]
     public function webhook(Request $request, Response $response): Response
     {
         $body = $request->getBody();
@@ -465,7 +507,7 @@ class StripeController extends AbstractPluginController
         $stripe = new Stripe($this->zdb, $this->preferences);
 
         // Check webhook signature
-        $stripe_signatures = $request->getHeader('HTTP_STRIPE_SIGNATURE');
+        $stripe_signatures = $request->getHeader('Stripe-Signature');
         if ($stripe_signatures !== []) {
             try {
                 \Stripe\Webhook::constructEvent(
@@ -546,10 +588,10 @@ class StripeController extends AbstractPluginController
                     'type_paiement_cotis'   => PaymentType::STRIPE,
                     'montant_cotis'         => $stripe->isZeroDecimal($stripe->getCurrency()) ? $amount : $amount / 100,
                 ];
-                if ($this->preferences->pref_membership_ext != '') { //@phpstan-ignore-line
+                if ($this->preferences->pref_membership_ext != '') {
                     $contrib_args['ext'] = $this->preferences->pref_membership_ext;
                 }
-                $contrib = new Contribution($this->zdb, $this->login, $contrib_args);
+                $contrib = $this->factory->make(Contribution::class, ['args' => $contrib_args]);
 
                 // all goes well, we can proceed
                 if ($real_contrib) {
@@ -607,6 +649,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'stripe_success', pattern: '/success', requiresAuth: false)]
     public function successUrl(Request $request, Response $response): Response
     {
         $query_params = $request->getQueryParams();
@@ -669,6 +712,7 @@ class StripeController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(name: 'stripe_cancel', pattern: '/cancel', requiresAuth: false)]
     public function cancelUrl(Request $request, Response $response): Response
     {
         $this->flash->addMessage(

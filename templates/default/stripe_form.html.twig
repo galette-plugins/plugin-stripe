@@ -68,7 +68,7 @@
 
 {% block javascripts %}
     {% if stripe.isLoaded() and stripe.getPubKey() != null and stripe.getPrivKey() != null and amounts|length > 0 %}
-        <script type="text/javascript">
+        <script nonce="{{ csp_nonce() }}">
             $(function() {
                 $('input[name="item_id"]').change(function(){
                     var _amount = parseFloat($('#' + this.id + '_name').data('amount'));

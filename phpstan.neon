@@ -1,19 +1,10 @@
 parameters:
-    parallel:
-        maximumNumberOfProcesses: 2
     level: 6
     paths:
         - lib/
         - tests/
     scanFiles:
         - _config.inc.php
-        - ../../includes/sys_config/paths.inc.php
-        - ../../config/config.inc.php.dist
-        - ../../includes/sys_config/galette_tcpdf_config.php
-    scanDirectories:
-        - ../../includes/
-        - ../../lib/
-    universalObjectCratesClasses:
-        - RKA\Session
-    ignoreErrors:
-        - '/Access to an undefined property ArrayObject.*/'
+includes:
+    - ../../../phpstan-plugins.neon
+    - phpstan-baseline.neon

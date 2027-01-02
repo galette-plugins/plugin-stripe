@@ -52,7 +52,7 @@ class StripeHistory extends GaletteTestCase
         $this->addLegacyEntry(serialize(new \ArrayObject(['item_id' => '5'])));
 
         $history = new \GaletteStripe\StripeHistory($this->zdb, $this->login, $this->preferences);
-        $history->setFilters(new StripeHistoryList());
+        $history->setFilters(new StripeHistoryList($this->preferences));
         $entries = $history->getStripeHistory();
 
         $this->assertCount(2, $entries);

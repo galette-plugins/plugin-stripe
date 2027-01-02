@@ -1,0 +1,67 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cognitive complexity for "GaletteStripe\\Controllers\\StripeController\:\:filter\(\)" is 23, keep it under 15$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: lib/GaletteStripe/Controllers/StripeController.php
+
+		-
+			message: '#^Cognitive complexity for "GaletteStripe\\Controllers\\StripeController\:\:webhook\(\)" is 38, keep it under 15$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: lib/GaletteStripe/Controllers/StripeController.php
+
+		-
+			message: '#^Function json_decode is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\json_decode;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: lib/GaletteStripe/Controllers/StripeController.php
+
+		-
+			message: '#^Function json_decode is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\json_decode;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: lib/GaletteStripe/Stripe.php
+
+		-
+			message: '#^Function json_encode is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\json_encode;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: lib/GaletteStripe/Stripe.php
+
+		-
+			message: '#^Function json_decode is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\json_decode;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: lib/GaletteStripe/StripeHistory.php
+
+		-
+			message: '#^Function json_encode is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\json_encode;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: lib/GaletteStripe/StripeHistory.php
+
+		-
+			message: '#^Function unserialize is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\unserialize;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: lib/GaletteStripe/StripeHistory.php
+
+		-
+			message: '#^Function json_encode is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\json_encode;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 3
+			path: tests/GaletteStripe/Controllers/tests/units/StripeController.php
+
+		-
+			message: '#^Function parse_url is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\parse_url;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: tests/GaletteStripe/Controllers/tests/units/StripeController.php
+
+		-
+			message: '#^Function define is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\define;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: tests/TestsBootstrap.php
