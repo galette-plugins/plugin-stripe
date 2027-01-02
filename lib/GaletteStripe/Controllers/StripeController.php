@@ -95,6 +95,39 @@ class StripeController extends AbstractPluginController
     }
 
     /**
+     * Throttle public form submissions
+     *
+     * @param Stripe       $stripe   Stripe instance
+     * @param AuthThrottle $throttle Submissions throttle
+     *
+     * @return int Seconds to wait before another submission, 0 if accepted
+     */
+    private function throttleSubmission(Stripe $stripe, AuthThrottle $throttle): int
+    {
+        $address = $stripe->getUserIPAddress();
+        if ($this->login->isLogged() || $address === '') {
+            return 0;
+        }
+
+        // Asked before anything is done, so that a caller being refused costs
+        // nothing but a lookup
+        $delay = $throttle->getDelayForEvent(self::THROTTLE_SCOPE, $address);
+        if ($delay > 0) {
+            return $delay;
+        }
+
+        // The attempt is counted, not its outcome: what is limited is how many
+        // times the form can be submitted, whatever it answers
+        $throttle->recordEvent(
+            scope: self::THROTTLE_SCOPE,
+            identifier: $address,
+            attempts: 120,
+            window: 3600
+        );
+        return 0;
+    }
+
+    /**
      * Checkout form
      *
      * @param Request      $request  PSR Request
@@ -113,35 +146,19 @@ class StripeController extends AbstractPluginController
         $stripe_request = $request->getParsedBody();
         $stripe = new Stripe($this->zdb, $this->preferences);
 
-        $address = $stripe->getUserIPAddress();
-
-        // Throttle public form submissions
-        if (!$this->login->isLogged() && $address !== '') {
-            // Asked before anything is done, so that a caller being refused costs
-            // nothing but a lookup
-            $delay = $throttle->getDelayForEvent(self::THROTTLE_SCOPE, $address);
-            if ($delay > 0) {
-                $this->flash->addMessage(
-                    'error_detected',
-                    sprintf(
-                        //TRANS: %1$s is the number of seconds to wait
-                        _T('Too many requests. Please try again in %1$s seconds.', "stripe"),
-                        $delay
-                    )
-                );
-                return $response
-                    ->withStatus(301)
-                    ->withHeader('Location', $this->routeparser->urlFor('stripe_form'));
-            }
-
-            // The attempt is counted, not its outcome: what is limited is how many
-            // times the form can be submitted, whatever it answers
-            $throttle->recordEvent(
-                scope: self::THROTTLE_SCOPE,
-                identifier: $address,
-                attempts: 120,
-                window: 3600
+        $delay = $this->throttleSubmission($stripe, $throttle);
+        if ($delay > 0) {
+            $this->flash->addMessage(
+                'error_detected',
+                sprintf(
+                    //TRANS: %1$s is the number of seconds to wait
+                    _T('Too many requests. Please try again in %1$s seconds.', "stripe"),
+                    $delay
+                )
             );
+            return $response
+                ->withStatus(301)
+                ->withHeader('Location', $this->routeparser->urlFor('stripe_form'));
         }
 
         // Only reasons proposed to the current user can be paid

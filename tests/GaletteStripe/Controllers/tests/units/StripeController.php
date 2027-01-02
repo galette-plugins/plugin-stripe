@@ -286,6 +286,8 @@ class StripeController extends GaletteRoutingTestCase
      * Post the payment form
      *
      * @param array<string, mixed> $data Posted data
+     *
+     * @phpstan-impure Stripe calls are recorded
      */
     private function postCheckout(array $data): ResponseInterface
     {
@@ -758,6 +760,8 @@ class StripeController extends GaletteRoutingTestCase
      * Get the return page of a payment
      *
      * @param array<string, mixed> $query Query parameters
+     *
+     * @phpstan-impure Stripe calls are recorded
      */
     private function getReturnPage(array $query): ResponseInterface
     {
