@@ -413,6 +413,7 @@ def add_libs(rel_name, galette_archive):
     shutil.rmtree(os.path.join(build_dir, '.github'))
     shutil.rmtree(os.path.join(build_dir, 'bin'))
     shutil.rmtree(os.path.join(build_dir, 'tests'))
+    os.remove(os.path.join(build_dir, '.galette-icons.json'))
     os.remove(os.path.join(build_dir, '.gitignore'))
     os.remove(os.path.join(build_dir, '.php-cs-fixer.dist.php'))
     os.remove(os.path.join(build_dir, 'phpstan.neon'))
