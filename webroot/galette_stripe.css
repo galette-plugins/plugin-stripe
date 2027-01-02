@@ -7,3 +7,15 @@
 .ui.message.amount-description {
   margin-left:1.85714em;
 }
+
+/* Long values without any space must not widen the page on small screens */
+#stripe_settings code {
+  overflow-wrap: anywhere;
+}
+
+@media only screen and (max-width: 767.98px) {
+  .ui.table.listing td.payment-number {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
