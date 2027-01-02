@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-10-07 14:40+0200\n"
+"POT-Creation-Date: 2027-01-02 01:33+0100\n"
 "PO-Revision-Date: 2026-10-07 21:51+0000\n"
 "Last-Translator: Guillaume AGNIERAY <dev@agnieray.net>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/galette/plugins-"
@@ -19,84 +19,90 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.10.1.dev0\n"
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:62
+#: ../lib/GaletteStripe/Controllers/StripeController.php:65
 msgid "Online payment"
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:70
+#: ../lib/GaletteStripe/Controllers/StripeController.php:73
 msgid ""
 "<strong>Payment could not work</strong>: An error occurred (that has been "
 "logged) while loading Stripe settings from the database.<br/>Please report "
 "the issue to the staff."
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:71
+#: ../lib/GaletteStripe/Controllers/StripeController.php:74
 msgid "Our apologies for the annoyance."
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:78
+#: ../lib/GaletteStripe/Controllers/StripeController.php:81
 msgid ""
 "Stripe keys have not been defined. Please ask an administrator to add them "
 "in the plugin's settings."
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:109
+#. TRANS: %1$s is the number of seconds to wait
+#: ../lib/GaletteStripe/Controllers/StripeController.php:119
+#, php-format
+msgid "Too many requests. Please try again in %1$s seconds."
+msgstr ""
+
+#: ../lib/GaletteStripe/Controllers/StripeController.php:144
 #: ../templates/default/stripe_form.html.twig:85
 msgid "You have to select an option."
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:123
+#: ../lib/GaletteStripe/Controllers/StripeController.php:158
 #: ../templates/default/stripe_form.html.twig:91
 msgid "Please enter an amount."
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:135
+#: ../lib/GaletteStripe/Controllers/StripeController.php:170
 #: ../templates/default/stripe_form.html.twig:94
 msgid ""
 "The amount you've entered is lower than the minimum amount for the selected "
 "option. Please choose another option or change the amount."
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:157
+#: ../lib/GaletteStripe/Controllers/StripeController.php:192
 msgid "An error occurred loading the checkout form."
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:221
-#: ../lib/GaletteStripe/PluginGaletteStripe.php:56
+#: ../lib/GaletteStripe/Controllers/StripeController.php:261
+#: ../lib/GaletteStripe/PluginGaletteStripe.php:57
 msgid "Stripe History"
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:310
+#: ../lib/GaletteStripe/Controllers/StripeController.php:350
 msgid "Stripe Settings"
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:364
+#: ../lib/GaletteStripe/Controllers/StripeController.php:404
 msgid "You have to select a currency."
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:370
+#: ../lib/GaletteStripe/Controllers/StripeController.php:410
 msgid "Stripe settings have been saved."
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:376
+#: ../lib/GaletteStripe/Controllers/StripeController.php:416
 msgid "An error occurred saving stripe settings."
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:596
+#: ../lib/GaletteStripe/Controllers/StripeController.php:644
 msgid "Payment done"
 msgstr ""
 
-#: ../lib/GaletteStripe/Controllers/StripeController.php:628
+#: ../lib/GaletteStripe/Controllers/StripeController.php:676
 msgid "Your payment has been aborted!"
 msgstr "El vostre pagament s'ha cancel·lat!"
 
-#: ../lib/GaletteStripe/PluginGaletteStripe.php:48
+#: ../lib/GaletteStripe/PluginGaletteStripe.php:49
 msgid "Stripe"
 msgstr ""
 
-#: ../lib/GaletteStripe/PluginGaletteStripe.php:83
-#: ../lib/GaletteStripe/PluginGaletteStripe.php:111
-#: ../lib/GaletteStripe/PluginGaletteStripe.php:129
+#: ../lib/GaletteStripe/PluginGaletteStripe.php:84
+#: ../lib/GaletteStripe/PluginGaletteStripe.php:116
+#: ../lib/GaletteStripe/PluginGaletteStripe.php:134
 msgid "Payment form"
 msgstr "Formulari de pagament"
 
@@ -104,34 +110,23 @@ msgstr "Formulari de pagament"
 msgid "None"
 msgstr ""
 
-#: ../templates/default/stripe_success.html.twig:17
-msgid "Your payment is being processed"
-msgstr ""
-
-#: ../templates/default/stripe_success.html.twig:19
-msgid "Your payment has succeeded"
-msgstr ""
-
-#: ../templates/default/stripe_success.html.twig:22
-msgid "A receipt will be sent to you by email once it has been validated"
-msgstr ""
-
-#: ../templates/default/stripe_success.html.twig:28
-msgid "Amount paid"
-msgstr ""
-
-#: ../templates/default/stripe_success.html.twig:33
-msgid "Payment date"
-msgstr ""
-
-#: ../templates/default/stripe_success.html.twig:37
-msgid "Payment method"
-msgstr ""
-
-#: ../templates/default/stripe_success.html.twig:41
 #: ../templates/default/stripe_form.html.twig:15
+#: ../templates/default/stripe_success.html.twig:41
 msgid "Payment reason"
 msgstr "Motiu del pagament"
+
+#: ../templates/default/stripe_form.html.twig:17
+#: ../templates/default/stripe_history.html.twig:119
+msgid "Select a payment reason"
+msgstr ""
+
+#: ../templates/default/stripe_form.html.twig:55
+msgid "Proceed to payment"
+msgstr ""
+
+#: ../templates/default/stripe_form.html.twig:62
+msgid "No payment reasons are available."
+msgstr ""
 
 #: ../templates/default/stripe_history.html.twig:29
 #: ../templates/default/stripe_history.html.twig:107
@@ -160,11 +155,6 @@ msgstr ""
 #: ../templates/default/stripe_history.html.twig:29
 #: ../templates/default/stripe_history.html.twig:193
 msgid "State"
-msgstr ""
-
-#: ../templates/default/stripe_history.html.twig:119
-#: ../templates/default/stripe_form.html.twig:17
-msgid "Select a payment reason"
 msgstr ""
 
 #: ../templates/default/stripe_history.html.twig:131
@@ -205,14 +195,6 @@ msgstr ""
 #: ../templates/default/stripe_history.html.twig:245
 #, php-format
 msgid "Full request of payment nb. %1$s"
-msgstr ""
-
-#: ../templates/default/stripe_form.html.twig:55
-msgid "Proceed to payment"
-msgstr ""
-
-#: ../templates/default/stripe_form.html.twig:62
-msgid "No payment reasons are available."
 msgstr ""
 
 #: ../templates/default/stripe_preferences.html.twig:16
@@ -281,3 +263,30 @@ msgstr ""
 #: ../templates/default/stripe_preferences.html.twig:150
 msgid "Select a currency"
 msgstr ""
+
+#: ../templates/default/stripe_success.html.twig:17
+msgid "Your payment is being processed"
+msgstr ""
+
+#: ../templates/default/stripe_success.html.twig:19
+msgid "Your payment has succeeded"
+msgstr ""
+
+#: ../templates/default/stripe_success.html.twig:22
+msgid "A receipt will be sent to you by email once it has been validated"
+msgstr ""
+
+#: ../templates/default/stripe_success.html.twig:28
+msgid "Amount paid"
+msgstr ""
+
+#: ../templates/default/stripe_success.html.twig:33
+msgid "Payment date"
+msgstr ""
+
+#: ../templates/default/stripe_success.html.twig:37
+msgid "Payment method"
+msgstr ""
+
+#~ msgid "Stripe payment form"
+#~ msgstr "Formulari de pagament Stripe"
