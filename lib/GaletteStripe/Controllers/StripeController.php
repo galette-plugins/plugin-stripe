@@ -490,7 +490,7 @@ class StripeController extends AbstractPluginController
         $stripe = new Stripe($this->zdb, $this->preferences);
 
         // Check webhook signature
-        $stripe_signatures = $request->getHeader('HTTP_STRIPE_SIGNATURE');
+        $stripe_signatures = $request->getHeader('Stripe-Signature');
         if ($stripe_signatures !== []) {
             try {
                 \Stripe\Webhook::constructEvent(
