@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace GaletteStripe\Controllers\tests\units;
 
 use Analog\Analog;
+use Galette\Core\AuthThrottle;
 use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
 use Galette\Tests\GaletteRoutingTestCase;
@@ -135,7 +136,9 @@ class StripeController extends GaletteRoutingTestCase
     public function tearDown(): void
     {
         ApiRequestor::setHttpClient(CurlClient::instance());
+        unset($_SERVER['REMOTE_ADDR']);
         $this->login->logout();
+        $this->container->get(AuthThrottle::class)->releaseAll();
         parent::tearDown();
     }
 
@@ -321,6 +324,121 @@ class StripeController extends GaletteRoutingTestCase
             _T("You have to select an option.", "stripe")
         );
         $this->expectNoLogEntry();
+    }
+
+    /**
+     * Count payment form submissions from given address, as many times as given
+     *
+     * @param string $address Client address
+     * @param int    $count   Submissions to count
+     */
+    private function countSubmissions(string $address, int $count): void
+    {
+        $throttle = $this->container->get(AuthThrottle::class);
+        for ($i = 0; $i < $count; ++$i) {
+            $throttle->recordEvent(scope: 'stripe-payment', identifier: $address, attempts: 120, window: 3600);
+        }
+    }
+
+    /**
+     * Assert payment form has been refused for too many submissions
+     *
+     * @param ResponseInterface $test_response Response
+     */
+    private function expectCheckoutThrottled(ResponseInterface $test_response): void
+    {
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame(
+            [$this->routeparser->urlFor('stripe_form')],
+            $test_response->getHeader('Location')
+        );
+        $messages = $this->flash_data['slimFlash']['error_detected'] ?? [];
+        $this->flash_data = [];
+        $this->assertCount(1, $messages);
+        $this->assertMatchesRegularExpression('/^Too many requests\. Please try again in \d+ seconds\.$/', $messages[0]);
+        $this->assertSame([], $this->api_calls);
+        $this->expectNoLogEntry();
+    }
+
+    /**
+     * Visitors cannot submit payment form endlessly
+     */
+    public function testCheckoutThrottlesVisitors(): void
+    {
+        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setTypeAmount(5, 10);
+        $_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+
+        //one submission short of the limit: this one goes through, and is counted
+        $this->countSubmissions('192.0.2.10', 119);
+        $this->expectCheckoutRefused(
+            $this->postCheckout(['item_id' => '9999', 'amount' => '10']),
+            _T("You have to select an option.", "stripe")
+        );
+
+        //the next one is refused before anything is checked
+        $this->expectCheckoutThrottled($this->postCheckout(['item_id' => '5', 'amount' => '10']));
+
+        //another address is not held
+        $_SERVER['REMOTE_ADDR'] = '192.0.2.11';
+        $this->expectCheckoutRefused(
+            $this->postCheckout(['item_id' => '9999', 'amount' => '10']),
+            _T("You have to select an option.", "stripe")
+        );
+        $this->expectNoLogEntry();
+    }
+
+    /**
+     * Logged in members are not held by the address they share with visitors
+     */
+    public function testCheckoutDoesNotThrottleMembers(): void
+    {
+        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setTypeAmount(5, 10);
+        $_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+        $this->countSubmissions('192.0.2.10', 120);
+        $this->expectCheckoutThrottled($this->postCheckout(['item_id' => '5', 'amount' => '10']));
+
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        $this->expectCheckoutRefused(
+            $this->postCheckout(['item_id' => '9999', 'amount' => '10']),
+            _T("You have to select an option.", "stripe")
+        );
+
+        //a member displaying the form does not lift what is held against visitors
+        $this->assertSame(200, $this->app->handle($this->createRequest('stripe_form'))->getStatusCode());
+        $this->login->logout();
+        $this->expectCheckoutThrottled($this->postCheckout(['item_id' => '5', 'amount' => '10']));
+    }
+
+    /**
+     * Visitors whose address cannot be determined are counted all together
+     */
+    public function testCheckoutThrottlesUnknownAddresses(): void
+    {
+        $this->setStripePref('stripe_privkey', 'sk_test_fake');
+        $this->setTypeAmount(5, 10);
+        $this->logSuperAdmin();
+        $this->preferences->setValue('pref_x_forwarded_for_index', 2, $this->login);
+        $this->login->logout();
+
+        try {
+            //header is shorter than expected: request did not come through the proxies
+            $_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+            $_SERVER['HTTP_X_FORWARDED_FOR'] = '192.0.2.20';
+            $this->countSubmissions('unknown', 119);
+            $this->expectCheckoutRefused(
+                $this->postCheckout(['item_id' => '9999', 'amount' => '10']),
+                _T("You have to select an option.", "stripe")
+            );
+            $_SERVER['HTTP_X_FORWARDED_FOR'] = 'not an address';
+            $this->expectCheckoutThrottled($this->postCheckout(['item_id' => '5', 'amount' => '10']));
+        } finally {
+            unset($_SERVER['HTTP_X_FORWARDED_FOR']);
+            $this->logSuperAdmin();
+            $this->preferences->resetValue('pref_x_forwarded_for_index', $this->login);
+        }
     }
 
     /**
